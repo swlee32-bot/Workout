@@ -2,819 +2,3170 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elite Workout PWA</title>
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Elite Workout</title>
+
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#d4ff00">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
   <style>
-    :root { --accent: #d4ff00; --bg: #0a0a0a; --card: #151515; }
-    body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding: 20px; box-sizing: border-box; position: relative; }
-    h2 { font-size: 24px; text-align: center; color: var(--accent); margin: 30px 0; }
-    
-    .cal-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; color: #666; margin-bottom: 10px; }
-    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .day { 
-      background: var(--card); min-height: 65px; display: flex; flex-direction: column; 
-      align-items: center; justify-content: flex-start; padding-top: 10px;
-      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; border: 2px solid transparent;
+    :root {
+      --bg: #0a0a0a;
+      --surface: #131316;
+      --surface-2: #1c1c21;
+      --surface-3: #26262d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --text-sub: #9a9aa6;
+      --text-muted: #666672;
+      --accent: #d4ff00;
+      --accent-dim: rgba(212, 255, 0, 0.14);
+      --accent-glow: rgba(212, 255, 0, 0.35);
+      --amber: #ffb020;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #00e5a0;
+      --danger: #ff4d4f;
+      --danger-dim: rgba(255, 77, 79, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .day:hover { background: #333; }
-    .day.empty { background: transparent; cursor: default; border: none; }
-    .day.today { border: 2px solid var(--accent); color: var(--accent); }
 
-    .record-badge {
-      display: flex; justify-content: center; align-items: center; text-align: center;      
-      font-size: 10px; background: var(--accent); color: #000; padding: 4px 0; 
-      border-radius: 4px; margin-top: 5px; width: 85%; box-sizing: border-box; font-weight: bold;
-      word-break: break-word; white-space: normal; line-height: 1.2;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .btn { width: 100%; padding: 20px; background: var(--card); border: 1px solid #333; color: #fff; border-radius: 12px; margin-bottom: 15px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn.start-btn { background: var(--accent); color: #000; margin-top: 20px; border: none; }
-    .btn.abort-btn { margin-top: 20px; border: 1px solid #ff4444; color: #ff4444; background: transparent; }
-    .btn.abort-btn:hover { background: #ff4444; color: #fff; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
 
-    .config-section { background: #111; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #222; }
-    .config-title { font-size: 14px; color: var(--accent); margin-bottom: 10px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;}
-    .set-row { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;}
-    .set-row span { font-size: 15px; font-weight: bold; }
-    .set-input { width: 60px; padding: 8px; font-size: 16px; text-align: center; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; font-weight: bold; }
-    
-    .action-row { display: flex; gap: 10px; margin-bottom: 20px; }
-    .action-row .btn { margin-bottom: 0; padding: 15px; font-size: 16px; }
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
 
-    .display { text-align: center; margin: 80px 0; }
-    .label { font-size: 20px; color: #888; margin-bottom: 10px; }
-    .main-val { font-size: 64px; font-weight: 800; color: var(--accent); }
-    .sub-val { font-size: 28px; margin-top: 10px; opacity: 0.8; }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
 
-    .view { display: none; } .active { display: block; }
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    .view.active {
+      display: flex;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sticky Top Navigation Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(10, 10, 10, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar-left, .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.accent-pill {
+      background: var(--accent-dim);
+      border-color: rgba(212, 255, 0, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .icon-btn.active-toggle {
+      background: var(--accent-dim);
+      border-color: rgba(212, 255, 0, 0.4);
+      color: var(--accent);
+    }
+    .icon-btn.danger-icon {
+      color: var(--danger);
+      border-color: rgba(255, 77, 79, 0.25);
+      background: var(--danger-dim);
+    }
+
+    .content {
+      padding: 14px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* KPI Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat-value.accent { color: var(--accent); }
+
+    /* Calendar Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-month-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays div:first-child { color: #ff6b6b; }
+    .cal-weekdays div:last-child { color: #60a5fa; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .cal-day:active:not(.empty) { transform: scale(0.93); }
+    .cal-day.empty { cursor: default; pointer-events: none; }
+    .cal-day.has-record { background: rgba(255, 255, 255, 0.03); }
+
+    .cal-day-num {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .cal-day.sun .cal-day-num { color: #ff7b7b; }
+    .cal-day.sat .cal-day-num { color: #7db4ff; }
+
+    .cal-day.today {
+      border-color: rgba(212, 255, 0, 0.55);
+    }
+
+    .cal-day.today .cal-day-num {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .cal-day.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(212, 255, 0, 0.25);
+    }
+
+    .cal-day.selected .cal-day-num {
+      color: #0a0a0a !important;
+      font-weight: 800;
+    }
+
+    .cal-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 6px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .cal-day.selected .cal-dot {
+      background: #0a0a0a !important;
+      opacity: 0.75;
+    }
+
+    .cal-dot-more {
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--text-sub);
+      line-height: 1;
+    }
+    .cal-day.selected .cal-dot-more { color: #0a0a0a; }
+
+    /* Type Color Tokens */
+    .t-reps { --type-color: var(--accent); }
+    .t-weight { --type-color: var(--cyan); }
+    .t-time { --type-color: var(--amber); }
+    .t-cardio { --type-color: var(--violet); }
+
+    /* Selected Date Detail Panel */
+    .day-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .day-panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .day-panel-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0a;
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(212, 255, 0, 0.18);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #041b12;
+      border-color: var(--emerald);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(255, 77, 79, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-sub);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 9px 13px;
+      font-size: 13px;
+      border-radius: 11px;
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .record-item:active { background: var(--surface-3); }
+
+    .record-bar {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 4px;
+      background: var(--type-color, var(--accent));
+      flex-shrink: 0;
+    }
+
+    .record-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .record-summary {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-action {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-action.del { color: var(--danger); background: var(--danger-dim); }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px 8px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    /* Quick Start Row */
+    .quick-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .quick-chips::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:active { transform: scale(0.96); }
+    .quick-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--type-color, var(--accent)); }
+
+    /* Filter Chips & Exercise Cards */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #0a0a0a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .ex-card:active { background: var(--surface-2); }
+
+    .ex-card-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-card-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .type-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--type-color) 16%, transparent);
+      color: var(--type-color);
+      flex-shrink: 0;
+    }
+
+    .ex-card-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ex-card-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-run-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(212, 255, 0, 0.32);
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .quick-run-btn:active { transform: scale(0.95); }
+
+    /* Config View & Stepper Controls */
+    .config-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .config-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: #0c0c0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #0a0a0a;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #0c0c0e;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active { background: var(--surface-3); color: var(--accent); }
+
+    .step-input {
+      width: 50px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .step-input::-webkit-outer-spin-button,
+    .step-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .step-unit {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-left: 5px;
+      min-width: 14px;
+    }
+
+    .set-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .set-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .set-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface-3);
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+
+    .set-fields-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 116px;
+    }
+
+    .field-block.compact {
+      min-width: 88px;
+    }
+
+    .field-caption {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .field-block .stepper {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .field-block .step-input {
+      flex: 1;
+      width: 100%;
+      min-width: 34px;
+    }
+
+    .select-input {
+      background: #0c0c0e;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sticky-footer {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      padding: 12px 16px calc(14px + var(--safe-bottom));
+      background: linear-gradient(to top, var(--bg) 75%, rgba(10, 10, 10, 0));
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Timer View */
+    .timer-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px 0;
+      gap: 14px;
+    }
+
+    .set-progress-bar {
+      width: 100%;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .set-seg {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .set-seg.done { background: var(--emerald); }
+    .set-seg.current { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+    .ring-wrap {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--surface-2);
+      stroke-width: 11;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--ring-color, var(--accent));
+      stroke-width: 11;
+      stroke-linecap: round;
+      transition: stroke 0.25s ease;
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ring-color, var(--accent)) 45%, transparent));
+    }
+
+    .ring-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 22px;
+      width: 100%;
+    }
+
+    .phase-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ring-color, var(--accent)) 16%, transparent);
+      color: var(--ring-color, var(--accent));
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .timer-main {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .timer-main.compact-text {
+      font-size: 36px;
+    }
+
+    .timer-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+      min-height: 20px;
+    }
+
+    .next-up-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .next-up-label { color: var(--text-muted); font-weight: 700; font-size: 11px; }
+    .next-up-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .timer-controls {
+      width: 100%;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .control-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: flex-end;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 86dvh;
+      overflow-y: auto;
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 14px;
+      text-align: center;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 13px 14px;
+      background: #0c0c0e;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--accent); }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .type-option:active { border-color: var(--accent); background: var(--surface-3); }
+    .type-option strong { font-size: 14px; }
+    .type-option span { font-size: 11px; color: var(--text-sub); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(28, 28, 33, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2000;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .content { padding: 12px 12px 0; }
+      .ring-wrap { width: 218px; height: 218px; }
+      .timer-main { font-size: 44px; }
+      .stat-value { font-size: 17px; }
+      .step-btn { width: 30px; }
+      .step-input { width: 42px; font-size: 14px; }
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div id="view-cal" class="view active">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin: 30px 0;">
-      <button class="btn" style="width: auto; margin: 0; padding: 10px 15px; background: transparent; border: 1px solid #333;" onclick="changeMonth(-1)">◀</button>
-      <h2 id="calendar-title" style="margin: 0;">년 월</h2>
-      <button class="btn" style="width: auto; margin: 0; padding: 10px 15px; background: transparent; border: 1px solid #333;" onclick="changeMonth(1)">▶</button>
+<div class="app-shell">
+
+  <!-- VIEW 1: CALENDAR & DASHBOARD -->
+  <section id="view-cal" class="view active">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="brand"><span class="brand-dot"></span><span>ELITE WORKOUT</span></div>
+      </div>
+      <div class="top-bar-right">
+        <button id="btn-jump-today" class="icon-btn accent-pill" style="display:none;" onclick="jumpToToday()">오늘</button>
+        <button class="icon-btn" aria-label="설정 및 백업" onclick="openSettingsModal()">⚙️</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Monthly Summary KPIs -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">이번 달 운동</span>
+          <span id="stat-days" class="stat-value accent">0일</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">연속 기록</span>
+          <span id="stat-streak" class="stat-value">0일</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">월간 총 세트</span>
+          <span id="stat-sets" class="stat-value">0세트</span>
+        </div>
+      </div>
+
+      <!-- Calendar Card -->
+      <div class="card">
+        <div class="cal-nav">
+          <button class="icon-btn" aria-label="이전 달" onclick="changeMonth(-1)">◀</button>
+          <div id="calendar-title" class="cal-month-title">2026년 12월</div>
+          <button class="icon-btn" aria-label="다음 달" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div id="calendar-grid" class="cal-grid"></div>
+      </div>
+
+      <!-- Selected Date Detail Panel -->
+      <div class="card">
+        <div class="day-panel-header">
+          <div>
+            <div id="selected-date-title" class="day-panel-title">오늘</div>
+            <div id="selected-date-sub" class="day-panel-sub">기록 없음</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openExerciseSelect()">+ 운동 시작</button>
+        </div>
+
+        <div id="day-records-list" class="record-list"></div>
+
+        <div id="quick-start-section" class="quick-section">
+          <div class="section-eyebrow">⚡ 바로 시작 (원탭)</div>
+          <div id="quick-start-chips" class="quick-chips"></div>
+        </div>
+      </div>
     </div>
-    <div class="cal-header"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
-    <div id="calendar-grid" class="calendar"></div>
+  </section>
+
+  <!-- VIEW 2: EXERCISE SELECT -->
+  <section id="view-select" class="view">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="icon-btn" onclick="goToCalendar()">←</button>
+        <div id="select-title" class="top-title">운동 종목 선택</div>
+      </div>
+      <div class="top-bar-right">
+        <button class="icon-btn accent-pill" onclick="openAddModal()">+ 새 종목</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div id="type-filter-row" class="filter-row">
+        <button class="filter-chip active" data-filter="all" onclick="setTypeFilter('all')">전체</button>
+        <button class="filter-chip" data-filter="reps" onclick="setTypeFilter('reps')">맨몸 횟수</button>
+        <button class="filter-chip" data-filter="weight" onclick="setTypeFilter('weight')">중량 운동</button>
+        <button class="filter-chip" data-filter="time" onclick="setTypeFilter('time')">시간 버티기</button>
+        <button class="filter-chip" data-filter="cardio" onclick="setTypeFilter('cardio')">유산소</button>
+      </div>
+
+      <div id="exercise-list" class="ex-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ROUTINE CONFIG -->
+  <section id="view-config" class="view">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="icon-btn" onclick="showView('view-select')">←</button>
+        <div id="config-title" class="top-title">루틴 설정</div>
+      </div>
+      <div class="top-bar-right">
+        <button class="icon-btn danger-icon" aria-label="운동 삭제" onclick="deleteExercise()">🗑️</button>
+      </div>
+    </header>
+
+    <div class="content" style="padding-bottom: 12px;">
+      <div class="config-card">
+        <div class="config-header">타이머 및 진행 방식</div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">준비 시간</div>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="stepper">
+              <button class="step-btn" onclick="adjustConfigScalar('prep', -1, 0, 60)">−</button>
+              <input id="input-prep" class="step-input" type="number" min="0" max="60" oninput="onConfigScalarInput('prep', this.value)">
+              <button class="step-btn" onclick="adjustConfigScalar('prep', 1, 0, 60)">+</button>
+            </div>
+            <span class="step-unit">초</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">세트 간 휴식</div>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="stepper">
+              <button class="step-btn" onclick="adjustConfigScalar('rest', -5, 0, 600)">−</button>
+              <input id="input-rest" class="step-input" type="number" min="0" max="600" oninput="onConfigScalarInput('rest', this.value)">
+              <button class="step-btn" onclick="adjustConfigScalar('rest', 5, 0, 600)">+</button>
+            </div>
+            <span class="step-unit">초</span>
+          </div>
+        </div>
+
+        <div id="mode-config-row" class="setting-row" style="display:none;">
+          <div>
+            <div class="setting-label">세트 진행 방식</div>
+            <div class="setting-sub">중량·자유 페이스는 수동 권장</div>
+          </div>
+          <div class="seg-control">
+            <button id="seg-manual" class="seg-btn" onclick="setConfigMode('manual')">수동 완료</button>
+            <button id="seg-auto" class="seg-btn" onclick="setConfigMode('auto')">템포 자동</button>
+          </div>
+        </div>
+
+        <div id="speed-config-row" class="setting-row" style="display:none;">
+          <div>
+            <div class="setting-label">동작 간격</div>
+            <div class="setting-sub">반박자 템포 (초)</div>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="stepper">
+              <button class="step-btn" onclick="adjustConfigSpeed(-0.1)">−</button>
+              <input id="input-speed" class="step-input" type="number" step="0.1" min="0.2" max="10" oninput="onConfigSpeedInput(this.value)">
+              <button class="step-btn" onclick="adjustConfigSpeed(0.1)">+</button>
+            </div>
+            <span class="step-unit">초</span>
+          </div>
+        </div>
+
+        <div id="cue-config-row" class="setting-row" style="display:none;">
+          <div>
+            <div class="setting-label">동작 안내 문구</div>
+          </div>
+          <select id="input-cue" class="select-input" onchange="onConfigCueChange(this.value)">
+            <option value="down-up">⬇️ 내려가기 / ⬆️ 올라오기</option>
+            <option value="pull-down">⬆️ 당기기 / ⬇️ 내리기</option>
+            <option value="none">문구 끄기</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="config-card">
+        <div class="config-header">
+          <span>세트 구성</span>
+          <span id="config-set-count" style="color: var(--text-sub); font-weight:600;"></span>
+        </div>
+        <div id="config-sets-container" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="control-row-2" style="margin-top:4px;">
+          <button class="btn" style="padding:12px;" onclick="addConfigSet()">+ 세트 추가</button>
+          <button class="btn btn-ghost" style="padding:12px;" onclick="removeConfigSet()">− 마지막 삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-footer">
+      <button class="btn" style="flex:1;" onclick="saveConfigOnly()">저장</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="saveAndStart()">💾 저장 및 시작</button>
+    </div>
+  </section>
+
+  <!-- VIEW 4: WORKOUT TIMER -->
+  <section id="view-timer" class="view">
+    <header class="top-bar">
+      <div class="top-bar-left" style="flex:1;">
+        <div id="timer-ex-name" class="top-title">운동 이름</div>
+      </div>
+      <div class="top-bar-right">
+        <button id="btn-toggle-sound" class="icon-btn" aria-label="소리 전환" onclick="togglePref('sound')">🔊</button>
+        <button id="btn-toggle-vibrate" class="icon-btn" aria-label="진동 전환" onclick="togglePref('vibrate')">📳</button>
+      </div>
+    </header>
+
+    <div class="timer-body">
+      <div id="set-progress-bar" class="set-progress-bar"></div>
+
+      <div class="ring-wrap" id="ring-wrap" style="--ring-color: var(--accent);">
+        <svg class="ring-svg" viewBox="0 0 240 240">
+          <circle class="ring-track" cx="120" cy="120" r="106"></circle>
+          <circle id="ring-progress" class="ring-progress" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-center">
+          <div id="timer-phase-pill" class="phase-pill">준비</div>
+          <div id="timer-main" class="timer-main">--</div>
+          <div id="timer-sub" class="timer-sub">시작을 눌러주세요</div>
+        </div>
+      </div>
+
+      <div id="next-up-card" class="next-up-card">
+        <span class="next-up-label">NEXT</span>
+        <span id="next-up-val" class="next-up-val">-</span>
+      </div>
+
+      <div class="timer-controls">
+        <!-- Idle Start Button -->
+        <button id="btn-run" class="btn btn-primary" onclick="startWorkout()">▶️ 운동 시작</button>
+
+        <!-- Manual Set Complete Button -->
+        <button id="btn-manual-done" class="btn btn-primary" style="display:none;" onclick="completeManualSet()">✓ 세트 완료 → 휴식</button>
+
+        <!-- Rest Adjust Buttons -->
+        <div id="rest-controls" class="control-row" style="display:none;">
+          <button class="btn" style="padding:12px 6px; font-size:14px;" onclick="adjustRest(-10)">−10초</button>
+          <button class="btn" style="padding:12px 6px; font-size:14px;" onclick="adjustRest(10)">+10초</button>
+          <button class="btn btn-primary" style="padding:12px 6px; font-size:14px;" onclick="skipRest()">건너뛰기 ⏭️</button>
+        </div>
+
+        <!-- Pause / Resume Button -->
+        <button id="btn-pause" class="btn" style="display:none;" onclick="togglePause()">⏸️ 일시정지</button>
+
+        <!-- Bottom Active Actions -->
+        <div id="active-bottom-row" class="control-row-2" style="display:none;">
+          <button class="btn btn-emerald" style="padding:13px;" onclick="openEarlyFinishModal()">✅ 완료 저장</button>
+          <button class="btn btn-danger-outline" style="padding:13px;" onclick="confirmAbortWorkout()">🛑 중단</button>
+        </div>
+
+        <!-- Post-Completion Buttons -->
+        <div id="done-buttons" style="display:none; flex-direction:column; gap:10px;">
+          <button class="btn btn-primary" onclick="goToCalendar()">📅 달력으로 돌아가기</button>
+          <button class="btn" onclick="openExerciseSelect()">💪 다른 운동 이어하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL: ADD NEW EXERCISE -->
+<div id="modal-add-ex" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+  <div class="modal-sheet">
+    <h3 class="modal-title">새 운동 종목 추가</h3>
+    <input type="text" id="new-ex-name" class="text-input" placeholder="운동 이름 (예: 턱걸이, 스쿼트, 인클라인 프레스)">
+    <div class="type-grid">
+      <button class="type-option" onclick="submitNewExercise('reps')">
+        <strong>🔄 맨몸 횟수</strong>
+        <span>푸쉬업·턱걸이·스쿼트</span>
+      </button>
+      <button class="type-option" onclick="submitNewExercise('weight')">
+        <strong>🏋️ 중량 운동</strong>
+        <span>덤벨·바벨 무게+횟수</span>
+      </button>
+      <button class="type-option" onclick="submitNewExercise('time')">
+        <strong>⏱️ 시간 버티기</strong>
+        <span>플랭크·매달리기 등</span>
+      </button>
+      <button class="type-option" onclick="submitNewExercise('cardio')">
+        <strong>🏃 유산소(머신)</strong>
+        <span>트레드밀 시간·속도·경사</span>
+      </button>
+    </div>
+    <button class="btn btn-ghost" onclick="closeAddModal()">취소</button>
   </div>
+</div>
 
-  <div id="view-select" class="view">
-    <h2 id="select-title">운동 종목 선택</h2>
-    
-    <div id="existing-records-section" style="display: none; background: #111; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #222;">
-      <h3 style="margin-top: 0; font-size: 14px; color: var(--accent); margin-bottom: 10px;">완료된 기록</h3>
-      <div id="existing-records-list"></div>
+<!-- MODAL: EDIT RECORD -->
+<div id="modal-edit-record" class="modal-backdrop" onclick="if(event.target===this) closeEditRecordModal()">
+  <div class="modal-sheet">
+    <h3 class="modal-title">운동 기록 상세 / 수정</h3>
+    <div style="margin-bottom:12px;">
+      <div class="section-eyebrow">운동 이름</div>
+      <input type="text" id="edit-rec-name" class="text-input">
     </div>
-
-    <div id="exercise-list"></div>
-    <button class="btn" style="opacity: 0.5; margin-top: 20px;" onclick="showView('view-cal')">달력으로 돌아가기</button>
-  </div>
-
-  <div id="view-config" class="view">
-    <h2 id="config-title">루틴 설정</h2>
-    
-    <div class="config-section">
-      <div class="config-title">타이머 설정</div>
-      <div class="set-row">
-        <span>준비 시간</span>
-        <div><input type="number" id="input-prep" class="set-input" min="1"><span> 초</span></div>
-      </div>
-      <div class="set-row">
-        <span>세트 간 휴식</span>
-        <div><input type="number" id="input-rest" class="set-input" min="0"><span> 초</span></div>
-      </div>
-      <div class="set-row" id="speed-config-row">
-        <span style="font-size: 14px;">동작 간격 (초)</span>
-        <div><input type="number" step="0.1" id="input-speed" class="set-input" min="0.1"><span> 초</span></div>
+    <div style="margin-bottom:12px;">
+      <div class="section-eyebrow">수행한 세트</div>
+      <div id="edit-rec-sets-container" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="control-row-2" style="margin-top:10px;">
+        <button class="btn" style="padding:11px; font-size:13px;" onclick="addEditRecSet()">+ 세트 추가</button>
+        <button class="btn btn-ghost" style="padding:11px; font-size:13px;" onclick="removeEditRecSet()">− 마지막 삭제</button>
       </div>
     </div>
-
-    <div class="config-section">
-      <div class="config-title">
-        세트 및 상세 설정
-        <button style="background:transparent; border:none; color:#ff4444; font-size:12px; cursor:pointer;" onclick="deleteExercise()">🗑️ 운동 삭제</button>
-      </div>
-      <div id="config-sets-container"></div>
-      <div class="action-row" style="margin-top: 15px;">
-        <button class="btn" onclick="addSet()">+ 세트 추가</button>
-        <button class="btn" style="background: #333; border-color: #555; color: #ccc;" onclick="removeSet()">- 세트 삭제</button>
-      </div>
-    </div>
-
-    <button class="btn start-btn" onclick="saveAndStart()">💾 저장 및 운동 시작</button>
-    <button class="btn abort-btn" onclick="showView('view-select')">취소</button>
-  </div>
-
-  <div id="view-timer" class="view">
-    <h2 id="ex-name">운동 이름</h2>
-    <div class="display">
-      <div id="ex-label" class="label">준비하세요</div>
-      <div id="ex-main" class="main-val">--</div>
-      <div id="ex-sub" class="sub-val"></div>
-    </div>
-    
-    <button id="btn-run" class="btn start-btn" onclick="startEngine()">▶️ 시작하기</button>
-    <button id="btn-force-complete" class="btn" style="display: none; background: #28a745; border: none; margin-top: 10px; color: #fff;" onclick="forceComplete()">✅ 즉시 완료로 표시</button>
-    <button id="btn-abort" class="btn abort-btn" style="display: none;" onclick="abortWorkout()">🛑 중단하기</button>
-    
-    <div id="action-buttons" style="display: none;">
-      <button class="btn" style="background: #007bff; border: none; margin-top: 30px;" onclick="goToCalendar()">달력으로 돌아가기</button>
+    <div class="control-row-2">
+      <button class="btn btn-ghost" onclick="closeEditRecordModal()">닫기</button>
+      <button class="btn btn-primary" onclick="saveRecordEdit()">💾 저장</button>
     </div>
   </div>
 </div>
 
-<div id="modal-add-ex" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center;">
-    <div style="background:var(--card); padding:20px; border-radius:12px; width:90%; max-width:350px; text-align:center; border:1px solid #333;">
-      <h3 style="margin-top:0; color:var(--accent);">새 운동 추가</h3>
-      <input type="text" id="new-ex-name" placeholder="운동 이름 (예: 덤벨 프레스)" style="width:100%; padding:12px; margin-bottom:15px; box-sizing:border-box; background:#000; color:#fff; border:1px solid #555; border-radius:8px; font-size:16px;">
-      
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
-        <button class="btn" style="padding:15px 5px; margin:0; font-size:14px;" onclick="submitNewExercise('reps')">🔄 맨몸 횟수</button>
-        <button class="btn" style="padding:15px 5px; margin:0; font-size:14px; background:#222; border-color:#444;" onclick="submitNewExercise('time')">⏱️ 시간 버티기</button>
-        <button class="btn" style="padding:15px 5px; margin:0; font-size:14px; background:#222; border-color:#444;" onclick="submitNewExercise('weight')">🏋️ 중량 운동</button>
-        <button class="btn" style="padding:15px 5px; margin:0; font-size:14px; background:#222; border-color:#444;" onclick="submitNewExercise('cardio')">🏃 유산소(머신)</button>
-      </div>
-      <button class="btn abort-btn" style="margin-top:10px; padding:10px;" onclick="closeAddModal()">취소</button>
+<!-- MODAL: EARLY FINISH CHOICE -->
+<div id="modal-early-finish" class="modal-backdrop" onclick="if(event.target===this) closeEarlyFinishModal(true)">
+  <div class="modal-sheet">
+    <h3 class="modal-title">운동 기록 저장 방식</h3>
+    <p id="early-finish-desc" style="text-align:center; color:var(--text-sub); font-size:13px; margin:0 0 16px; line-height:1.5;"></p>
+    <div style="display:flex; flex-direction:column; gap:9px;">
+      <button id="btn-save-partial" class="btn btn-primary" onclick="finishWorkout('partial')">수행한 세트만 저장</button>
+      <button id="btn-save-full" class="btn btn-emerald" onclick="finishWorkout('full')">전체 세트 완료로 저장</button>
+      <button class="btn btn-ghost" onclick="closeEarlyFinishModal(true)">계속 운동하기</button>
     </div>
-</div>
-
-<div id="modal-edit-record" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center;">
-  <div style="background:var(--card); padding:20px; border-radius:12px; width:95%; max-width:400px; border:1px solid #333; max-height: 85vh; overflow-y: auto;">
-    <h3 style="margin-top:0; color:var(--accent); text-align:center;">기록 상세 및 수정</h3>
-    
-    <div style="margin-bottom: 15px;">
-      <label style="font-size: 12px; color: #888;">운동 이름</label>
-      <input type="text" id="edit-rec-name" style="width:100%; padding:10px; margin-top:5px; box-sizing:border-box; background:#000; color:#fff; border:1px solid #555; border-radius:8px; font-size:16px;">
-    </div>
-
-    <div style="margin-bottom: 15px;">
-      <label style="font-size: 12px; color: #888;">수행한 세트 정보</label>
-      <div id="edit-rec-sets-container" style="margin-top:10px;"></div>
-      <div style="display:flex; gap:5px; margin-top:15px;">
-        <button class="btn" style="padding:10px; margin:0; font-size:14px;" onclick="addEditRecSet()">+ 세트 추가</button>
-        <button class="btn" style="padding:10px; margin:0; font-size:14px; background:#333; border-color:#555;" onclick="removeEditRecSet()">- 세트 삭제</button>
-      </div>
-    </div>
-
-    <button class="btn start-btn" style="margin-top:10px;" onclick="saveRecordEdit()">💾 기록 업데이트</button>
-    <button class="btn abort-btn" style="margin-top:10px; padding:15px;" onclick="closeEditRecordModal()">닫기</button>
   </div>
 </div>
+
+<!-- MODAL: SETTINGS & BACKUP -->
+<div id="modal-settings" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-sheet">
+    <h3 class="modal-title">설정 및 데이터 관리</h3>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">타이머 효과음</div>
+          <div class="setting-sub">카운트다운 및 완료 비프음</div>
+        </div>
+        <button id="settings-sound-btn" class="icon-btn" onclick="togglePref('sound')">켜짐</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">진동 알림</div>
+          <div class="setting-sub">세트 시작·휴식 종료 햅틱</div>
+        </div>
+        <button id="settings-vibrate-btn" class="icon-btn" onclick="togglePref('vibrate')">켜짐</button>
+      </div>
+    </div>
+
+    <div class="section-eyebrow">데이터 백업 / 복원 (JSON)</div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+      <button class="btn" onclick="exportBackup()">📤 백업 파일 내보내기</button>
+      <button class="btn" onclick="document.getElementById('import-file-input').click()">📥 백업 파일 불러오기</button>
+      <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="importBackup(event)">
+    </div>
+
+    <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-bottom:12px;">Elite Workout PWA v2.0</div>
+    <button class="btn btn-ghost" onclick="closeSettingsModal()">닫기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
 
 <script>
+  /* ========================
+   * Service Worker Registration
+   * ======================== */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
         reg.update();
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') reg.update();
         });
         reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              newWorker.postMessage({ type: 'SKIP_WAITING' });
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: 'SKIP_WAITING' });
             }
           });
         });
-      }).catch(err => console.log('SW 등록 실패:', err));
+      }).catch((err) => console.warn('SW 등록 실패:', err));
 
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) { window.location.reload(); refreshing = true; }
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
       });
     });
   }
 
-  let userConfig = JSON.parse(localStorage.getItem('userWorkoutConfig'));
-  if (!userConfig || Object.keys(userConfig).length === 0) {
-    userConfig = {
-      '푸쉬업': { type: 'reps', prep: 4, sets: [45, 30, 25], rest: 30, speed: 1000 }, 
-      '플랭크': { type: 'time', prep: 4, sets: [60], rest: 30 },
-      '덤벨 프레스': { type: 'weight', prep: 4, sets: [{weight: 15, reps: 12}], rest: 60, speed: 1500 },
-      '트레드밀': { type: 'cardio', prep: 10, sets: [{time: 1200, speed: 6.5, incline: 3}], rest: 0 }
-    };
+  /* ========================
+   * Constants & Utilities
+   * ======================== */
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // ~666.0176
+  const TYPE_META = {
+    reps:   { label: '맨몸',   color: '#d4ff00', cls: 't-reps' },
+    weight: { label: '중량',   color: '#38bdf8', cls: 't-weight' },
+    time:   { label: '버티기', color: '#ffb020', cls: 't-time' },
+    cardio: { label: '유산소', color: '#a78bfa', cls: 't-cardio' }
+  };
+  const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function formatDateKey(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function parseDateKey(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function formatMMSS(totalSeconds) {
+    const s = Math.max(0, Math.ceil(totalSeconds));
+    const min = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* ========================
+   * Storage & Backward-Compatible Migration
+   * ======================== */
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('workoutAppPrefs'));
+      return {
+        sound: saved?.sound ?? true,
+        vibrate: saved?.vibrate ?? true,
+        lastEx: saved?.lastEx ?? null
+      };
+    } catch {
+      return { sound: true, vibrate: true, lastEx: null };
+    }
+  }
+
+  function savePrefs() {
+    localStorage.setItem('workoutAppPrefs', JSON.stringify(appPrefs));
+  }
+
+  function loadHistory() {
+    try {
+      return JSON.parse(localStorage.getItem('workoutData')) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveHistory(history) {
+    localStorage.setItem('workoutData', JSON.stringify(history));
+  }
+
+  function normalizeExercise(cfg) {
+    const ex = deepClone(cfg || {});
+    if (!['reps', 'weight', 'time', 'cardio'].includes(ex.type)) ex.type = 'reps';
+    if (typeof ex.prep !== 'number' || Number.isNaN(ex.prep)) ex.prep = 4;
+    if (typeof ex.rest !== 'number' || Number.isNaN(ex.rest)) ex.rest = 30;
+    if (!Array.isArray(ex.sets) || ex.sets.length === 0) {
+      if (ex.type === 'weight') ex.sets = [{ weight: 10, reps: 10 }];
+      else if (ex.type === 'cardio') ex.sets = [{ time: 600, speed: 6.0, incline: 0 }];
+      else if (ex.type === 'time') ex.sets = [60];
+      else ex.sets = [10];
+    }
+    if (ex.type === 'reps') {
+      if (!ex.mode) ex.mode = 'auto';
+      if (!ex.speed) ex.speed = 1000;
+      if (!ex.cue) ex.cue = 'down-up';
+    } else if (ex.type === 'weight') {
+      if (!ex.mode) ex.mode = 'manual';
+      if (!ex.speed) ex.speed = 1500;
+    }
+    return ex;
+  }
+
+  function loadConfig() {
+    let raw = null;
+    try {
+      raw = JSON.parse(localStorage.getItem('userWorkoutConfig'));
+    } catch { raw = null; }
+
+    if (!raw || Object.keys(raw).length === 0) {
+      raw = {
+        '푸쉬업': { type: 'reps', prep: 4, sets: [45, 30, 25], rest: 30, speed: 1000, mode: 'auto', cue: 'down-up' },
+        '플랭크': { type: 'time', prep: 4, sets: [60, 60], rest: 30 },
+        '덤벨 프레스': { type: 'weight', prep: 4, sets: [{ weight: 15, reps: 12 }, { weight: 15, reps: 12 }, { weight: 15, reps: 10 }], rest: 60, speed: 1500, mode: 'manual' },
+        '트레드밀': { type: 'cardio', prep: 5, sets: [{ time: 1200, speed: 6.5, incline: 3 }], rest: 0 }
+      };
+    }
+
+    const migrated = {};
+    for (const name of Object.keys(raw)) {
+      migrated[name] = normalizeExercise(raw[name]);
+    }
+    localStorage.setItem('userWorkoutConfig', JSON.stringify(migrated));
+    return migrated;
+  }
+
+  function saveConfig() {
     localStorage.setItem('userWorkoutConfig', JSON.stringify(userConfig));
   }
-  
-  // 하위 호환성 (구버전 데이터 마이그레이션)
-  for (let key in userConfig) {
-    if (!userConfig[key].type) userConfig[key].type = 'reps';
-  }
 
-  const todayDateObj = new Date();
-  let currentYear = todayDateObj.getFullYear();
-  let currentMonth = todayDateObj.getMonth(); 
-  const todayDay = todayDateObj.getDate();
+  let appPrefs = loadPrefs();
+  let userConfig = loadConfig();
 
-  let selectedDateKey = ''; 
-  let selectedDayNumber = null;
+  /* ========================
+   * Navigation & Date State
+   * ======================== */
+  const nowObj = new Date();
+  const todayKey = formatDateKey(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
+  let currentYear = nowObj.getFullYear();
+  let currentMonth = nowObj.getMonth();
+  let selectedDateKey = todayKey;
+  let activeTypeFilter = 'all';
+
   let currentEx = '';
-  let audioCtx = null;
-  let activeInterval = null;
-  let tempoInterval = null;
-  let isCancelled = false;
-  let resolveCurrentPromise = null;
-  let wakeLock = null;
-
-  async function requestWakeLock() {
-    try {
-      if ('wakeLock' in navigator) {
-        wakeLock = await navigator.wakeLock.request('screen');
-      }
-    } catch (err) { console.error('Wake Lock 실패:', err); }
-  }
-
-  function releaseWakeLock() {
-    if (wakeLock !== null) {
-      wakeLock.release().then(() => { wakeLock = null; });
-    }
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && document.getElementById('view-timer').classList.contains('active')) {
-      if (document.getElementById('ex-label').innerText !== "🎉 완료") requestWakeLock();
-    }
-  });
+  let configDraft = null;
 
   let currentEditRecordIndex = null;
   let currentEditRecordData = null;
 
   function showView(id) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function goToCalendar() {
+    stopTimerLoop();
+    releaseWakeLock();
+    buildCalendar();
+    showView('view-cal');
+  }
+
+  /* ========================
+   * Summary Formatters
+   * ======================== */
+  function summarizeSets(details) {
+    if (!details || !Array.isArray(details.sets) || details.sets.length === 0) return '완료';
+    const sets = details.sets;
+    const n = sets.length;
+    if (details.type === 'weight') {
+      const first = sets[0];
+      const allSame = sets.every((s) => s.weight === first.weight && s.reps === first.reps);
+      if (allSame) return `${n}세트 · ${first.weight}kg × ${first.reps}회`;
+      const maxW = Math.max(...sets.map((s) => Number(s.weight) || 0));
+      const totalReps = sets.reduce((sum, s) => sum + (Number(s.reps) || 0), 0);
+      return `${n}세트 · 최고 ${maxW}kg · 총 ${totalReps}회`;
+    }
+    if (details.type === 'cardio') {
+      const totalMin = Math.round(sets.reduce((sum, s) => sum + (Number(s.time) || 0), 0) / 60);
+      const s0 = sets[0];
+      return `${totalMin}분 · 속도 ${s0.speed} · 경사 ${s0.incline}`;
+    }
+    if (details.type === 'time') {
+      const totalSec = sets.reduce((sum, s) => sum + (Number(s) || 0), 0);
+      return `${n}세트 · ${sets.join('/')}초 (총 ${formatMMSS(totalSec)})`;
+    }
+    const totalReps = sets.reduce((sum, s) => sum + (Number(s) || 0), 0);
+    return `${n}세트 · ${sets.join('/')}회 (총 ${totalReps}회)`;
+  }
+
+  function describeSingleSet(type, setVal) {
+    if (type === 'weight') return `${setVal.weight}kg × ${setVal.reps}회`;
+    if (type === 'cardio') return `${Math.round((setVal.time || 60) / 60)}분 · 속도 ${setVal.speed} · 경사 ${setVal.incline}`;
+    if (type === 'time') return `${setVal}초 버티기`;
+    return `${setVal}회`;
+  }
+
+  /* ========================
+   * Calendar & Monthly Dashboard
+   * ======================== */
+  function computeStreak(history) {
+    let streak = 0;
+    const d = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
+    const todayHas = Array.isArray(history[todayKey]) && history[todayKey].length > 0;
+    if (!todayHas) {
+      d.setDate(d.getDate() - 1);
+    }
+    while (true) {
+      const k = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+      if (Array.isArray(history[k]) && history[k].length > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function updateMonthlyStats(history) {
+    const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+    let activeDays = 0;
+    let totalSets = 0;
+
+    for (const key of Object.keys(history)) {
+      if (key.startsWith(prefix) && Array.isArray(history[key]) && history[key].length > 0) {
+        activeDays++;
+        history[key].forEach((rec) => {
+          if (typeof rec === 'object' && rec.details && Array.isArray(rec.details.sets)) {
+            totalSets += rec.details.sets.length;
+          } else {
+            totalSets += 1;
+          }
+        });
+      }
+    }
+
+    document.getElementById('stat-days').textContent = `${activeDays}일`;
+    document.getElementById('stat-streak').textContent = `${computeStreak(history)}일`;
+    document.getElementById('stat-sets').textContent = `${totalSets}세트`;
   }
 
   function buildCalendar() {
-    document.getElementById('calendar-title').innerText = `${currentYear}년 ${currentMonth + 1}월`;
+    const history = loadHistory();
+    updateMonthlyStats(history);
+
+    document.getElementById('calendar-title').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+
+    const isViewingToday = (
+      currentYear === nowObj.getFullYear() &&
+      currentMonth === nowObj.getMonth() &&
+      selectedDateKey === todayKey
+    );
+    document.getElementById('btn-jump-today').style.display = isViewingToday ? 'none' : 'inline-flex';
+
     const grid = document.getElementById('calendar-grid');
-    grid.innerHTML = ''; 
-    
-    const startDay = new Date(currentYear, currentMonth, 1).getDay(); 
+    grid.innerHTML = '';
+
+    const startDay = new Date(currentYear, currentMonth, 1).getDay();
     const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-    let history = JSON.parse(localStorage.getItem('workoutData')) || {};
 
     for (let i = 0; i < startDay; i++) {
-      let el = document.createElement('div'); el.className = 'day empty'; grid.appendChild(el);
+      const empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      grid.appendChild(empty);
     }
-    
-    const isRealThisMonth = (currentYear === todayDateObj.getFullYear() && currentMonth === todayDateObj.getMonth());
 
-    for (let i = 1; i <= totalDays; i++) {
-      let el = document.createElement('div'); 
-      el.className = 'day'; el.innerText = i;
-      if (isRealThisMonth && i === todayDay) el.classList.add('today');
+    for (let day = 1; day <= totalDays; day++) {
+      const dateKey = formatDateKey(currentYear, currentMonth, day);
+      const dow = (startDay + day - 1) % 7;
+      const records = Array.isArray(history[dateKey]) ? history[dateKey] : [];
 
-      const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+      const cell = document.createElement('div');
+      cell.className = 'cal-day';
+      if (dow === 0) cell.classList.add('sun');
+      if (dow === 6) cell.classList.add('sat');
+      if (records.length > 0) cell.classList.add('has-record');
+      if (dateKey === todayKey) cell.classList.add('today');
+      if (dateKey === selectedDateKey) cell.classList.add('selected');
 
-      if (history[dateKey] && history[dateKey].length > 0) {
-        let counts = {};
-        history[dateKey].forEach(ex => { 
-          let exName = typeof ex === 'string' ? ex : ex.name;
-          counts[exName] = (counts[exName] || 0) + 1; 
-        });
-        for (let exName in counts) {
-          let badgeText = counts[exName] > 1 ? `${exName} x${counts[exName]}` : exName;
-          let badge = document.createElement('div'); 
-          badge.className = 'record-badge'; badge.innerText = badgeText; el.appendChild(badge);
-        }
+      const numEl = document.createElement('div');
+      numEl.className = 'cal-day-num';
+      numEl.textContent = day;
+      cell.appendChild(numEl);
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'cal-dots';
+
+      const maxDots = records.length > 4 ? 3 : records.length;
+      for (let j = 0; j < maxDots; j++) {
+        const rec = records[j];
+        const rType = (typeof rec === 'object' && rec.details?.type)
+          ? rec.details.type
+          : (userConfig[typeof rec === 'string' ? rec : rec.name]?.type || 'reps');
+        const dot = document.createElement('span');
+        dot.className = 'cal-dot';
+        dot.style.background = (TYPE_META[rType] || TYPE_META.reps).color;
+        dotsWrap.appendChild(dot);
       }
-      
-      el.onclick = () => { 
-        selectedDayNumber = i; selectedDateKey = dateKey;
-        document.getElementById('select-title').innerText = `${currentMonth + 1}월 ${i}일 운동`; 
-        renderExistingRecords(); renderExerciseList(); showView('view-select'); 
+      if (records.length > 4) {
+        const more = document.createElement('span');
+        more.className = 'cal-dot-more';
+        more.textContent = `+${records.length - 3}`;
+        dotsWrap.appendChild(more);
+      }
+
+      cell.appendChild(dotsWrap);
+      cell.onclick = () => {
+        selectedDateKey = dateKey;
+        buildCalendar();
       };
-      grid.appendChild(el);
+      grid.appendChild(cell);
     }
+
+    renderSelectedDayPanel(history);
+    renderQuickStartChips();
   }
-  buildCalendar();
 
-  function renderExistingRecords() {
-    let history = JSON.parse(localStorage.getItem('workoutData')) || {};
-    let todayRecords = history[selectedDateKey] || [];
-    const section = document.getElementById('existing-records-section');
-    const list = document.getElementById('existing-records-list');
+  function renderSelectedDayPanel(history) {
+    const d = parseDateKey(selectedDateKey);
+    const dowStr = WEEKDAYS_KO[d.getDay()];
+    const isToday = selectedDateKey === todayKey;
+    const titleEl = document.getElementById('selected-date-title');
+    const subEl = document.getElementById('selected-date-sub');
+    const listEl = document.getElementById('day-records-list');
 
-    if (todayRecords.length > 0) {
-      section.style.display = 'block';
-      list.innerHTML = '';
-      todayRecords.forEach((item, idx) => {
-        let exName = typeof item === 'string' ? item : item.name;
-        let summaryHtml = "";
-        
-        if (typeof item === 'object' && item.details && item.details.sets) {
-          let typeStr = "회";
-          if (item.details.type === 'time') typeStr = "초";
-          else if (item.details.type === 'cardio') typeStr = "분";
-          summaryHtml = `<div style="font-size: 11px; color: #888; margin-top: 4px;">총 ${item.details.sets.length}세트 진행</div>`;
-        }
+    titleEl.textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${dowStr})${isToday ? ' · 오늘' : ''}`;
 
-        list.innerHTML += `
-          <div style="display: flex; justify-content: space-between; align-items: center; background: #222; padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; cursor: pointer;" onclick="openEditRecordModal(${idx})">
-            <div>
-              <span style="font-weight: bold; color: var(--accent);">${exName}</span>
-              ${summaryHtml}
-            </div>
-            <div>
-              <button style="background: transparent; border: none; color: #4dabf7; cursor: pointer; margin-right: 10px; padding: 5px;" onclick="event.stopPropagation(); openEditRecordModal(${idx})">상세</button>
-              <button style="background: transparent; border: none; color: #ff4444; cursor: pointer; padding: 5px;" onclick="event.stopPropagation(); deleteRecord(${idx})">삭제</button>
-            </div>
+    const records = Array.isArray(history[selectedDateKey]) ? history[selectedDateKey] : [];
+    if (records.length === 0) {
+      subEl.textContent = '아직 완료한 운동이 없습니다';
+      listEl.innerHTML = `<div class="empty-state">오늘의 루틴을 시작하고 기록을 남겨보세요 💪</div>`;
+      return;
+    }
+
+    const totalSets = records.reduce((acc, rec) => acc + (rec?.details?.sets?.length || 1), 0);
+    subEl.textContent = `${records.length}개 종목 · 총 ${totalSets}세트 완료`;
+
+    listEl.innerHTML = '';
+    records.forEach((rec, idx) => {
+      const name = typeof rec === 'string' ? rec : rec.name;
+      const details = typeof rec === 'object' ? rec.details : null;
+      const type = details?.type || userConfig[name]?.type || 'reps';
+      const meta = TYPE_META[type] || TYPE_META.reps;
+
+      const row = document.createElement('div');
+      row.className = `record-item ${meta.cls}`;
+      row.onclick = () => openEditRecordModal(idx);
+      row.innerHTML = `
+        <div class="record-bar"></div>
+        <div class="record-body">
+          <div class="record-name">
+            <span>${escapeHtml(name)}</span>
+            <span class="type-badge">${meta.label}</span>
           </div>
-        `;
-      });
-    } else { section.style.display = 'none'; }
-  }
-
-  function openEditRecordModal(idx) {
-    let history = JSON.parse(localStorage.getItem('workoutData')) || {};
-    let record = history[selectedDateKey][idx];
-    currentEditRecordIndex = idx;
-    
-    if (typeof record === 'string') {
-      currentEditRecordData = {
-        name: record,
-        details: userConfig[record] ? JSON.parse(JSON.stringify(userConfig[record])) : { type: 'reps', sets: [10] }
-      };
-    } else {
-      currentEditRecordData = JSON.parse(JSON.stringify(record));
-    }
-
-    document.getElementById('edit-rec-name').value = currentEditRecordData.name;
-    renderEditRecSets();
-    document.getElementById('modal-edit-record').style.display = 'flex';
-  }
-
-  function closeEditRecordModal() {
-    document.getElementById('modal-edit-record').style.display = 'none';
-    currentEditRecordIndex = null; currentEditRecordData = null;
-  }
-
-  function renderEditRecSets() {
-    const container = document.getElementById('edit-rec-sets-container');
-    container.innerHTML = '';
-    let sets = currentEditRecordData.details.sets;
-    let type = currentEditRecordData.details.type;
-
-    sets.forEach((val, idx) => {
-      let html = `
-        <div style="display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; flex-wrap:wrap; gap:5px;">
-          <span style="font-size: 14px; font-weight: bold;">${idx + 1}세트</span>
-          <div style="display:flex; gap:5px; align-items:center;">
+          <div class="record-summary">${escapeHtml(summarizeSets(details))}</div>
+        </div>
+        <div class="record-actions">
+          <button class="mini-action" onclick="event.stopPropagation(); openEditRecordModal(${idx})">수정</button>
+          <button class="mini-action del" onclick="event.stopPropagation(); deleteRecord(${idx})">삭제</button>
+        </div>
       `;
-
-      if (type === 'weight') {
-        html += `<input type="number" class="edit-rec-w" value="${val.weight}" step="0.5" style="width: 50px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>kg</span>
-                 <input type="number" class="edit-rec-r" value="${val.reps}" style="width: 40px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>회</span>`;
-      } else if (type === 'cardio') {
-        html += `<input type="number" class="edit-rec-time" value="${Math.floor(val.time/60)}" style="width: 40px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>분</span>
-                 <input type="number" class="edit-rec-spd" value="${val.speed}" step="0.1" style="width: 40px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>속도</span>
-                 <input type="number" class="edit-rec-inc" value="${val.incline}" style="width: 35px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>경사</span>`;
-      } else {
-        let unit = type === 'time' ? '초' : '회';
-        html += `<input type="number" class="edit-rec-basic" value="${val}" min="1" style="width: 50px; padding: 4px; font-size: 14px; background: #000; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px;"><span>${unit}</span>`;
-      }
-      html += `</div></div>`;
-      container.innerHTML += html;
+      listEl.appendChild(row);
     });
   }
 
-  function addEditRecSet() {
-    let type = currentEditRecordData.details.type;
-    if(type === 'weight') currentEditRecordData.details.sets.push({weight: 10, reps: 10});
-    else if(type === 'cardio') currentEditRecordData.details.sets.push({time: 600, speed: 6.0, incline: 0});
-    else if(type === 'time') currentEditRecordData.details.sets.push(60);
-    else currentEditRecordData.details.sets.push(10);
-    renderEditRecSets();
-  }
-
-  function removeEditRecSet() {
-    if (currentEditRecordData.details.sets.length > 1) {
-      currentEditRecordData.details.sets.pop(); renderEditRecSets();
-    } else { alert("최소 1개의 세트는 존재해야 합니다."); }
-  }
-
-  function saveRecordEdit() {
-    let newName = document.getElementById('edit-rec-name').value.trim();
-    if (!newName) { alert("운동 이름을 입력해주세요."); return; }
-    currentEditRecordData.name = newName;
-    
-    let type = currentEditRecordData.details.type;
-    let newSets = [];
-    const rows = document.getElementById('edit-rec-sets-container').children;
-
-    for (let row of rows) {
-      if (type === 'weight') {
-        newSets.push({
-          weight: parseFloat(row.querySelector('.edit-rec-w').value) || 0,
-          reps: parseInt(row.querySelector('.edit-rec-r').value) || 1
-        });
-      } else if (type === 'cardio') {
-        let t = parseInt(row.querySelector('.edit-rec-time').value) || 10;
-        newSets.push({
-          time: t * 60,
-          speed: parseFloat(row.querySelector('.edit-rec-spd').value) || 6.0,
-          incline: parseInt(row.querySelector('.edit-rec-inc').value) || 0
-        });
-      } else {
-        newSets.push(parseInt(row.querySelector('.edit-rec-basic').value) || 1);
-      }
+  function renderQuickStartChips() {
+    const wrap = document.getElementById('quick-start-chips');
+    const section = document.getElementById('quick-start-section');
+    const names = Object.keys(userConfig);
+    if (names.length === 0) {
+      section.style.display = 'none';
+      return;
     }
-    currentEditRecordData.details.sets = newSets;
+    section.style.display = 'block';
 
-    let history = JSON.parse(localStorage.getItem('workoutData')) || {};
-    history[selectedDateKey][currentEditRecordIndex] = currentEditRecordData;
-    localStorage.setItem('workoutData', JSON.stringify(history));
+    // Put lastEx first
+    const ordered = [...names];
+    if (appPrefs.lastEx && ordered.includes(appPrefs.lastEx)) {
+      ordered.splice(ordered.indexOf(appPrefs.lastEx), 1);
+      ordered.unshift(appPrefs.lastEx);
+    }
 
-    closeEditRecordModal(); renderExistingRecords(); buildCalendar();
+    wrap.innerHTML = '';
+    ordered.slice(0, 6).forEach((name) => {
+      const ex = userConfig[name];
+      const meta = TYPE_META[ex.type] || TYPE_META.reps;
+      const chip = document.createElement('button');
+      chip.className = `quick-chip ${meta.cls}`;
+      chip.innerHTML = `<span class="dot"></span><span>${escapeHtml(name)}</span>`;
+      chip.onclick = () => quickStartExercise(name);
+      wrap.appendChild(chip);
+    });
   }
 
-  function deleteRecord(idx) {
-    if (confirm("이 기록을 완전히 삭제하시겠습니까?")) {
-      let history = JSON.parse(localStorage.getItem('workoutData')) || {};
-      if (history[selectedDateKey]) {
-        history[selectedDateKey].splice(idx, 1);
-        if (history[selectedDateKey].length === 0) delete history[selectedDateKey];
-        localStorage.setItem('workoutData', JSON.stringify(history));
-        renderExistingRecords(); buildCalendar();
-      }
+  function changeMonth(offset) {
+    currentMonth += offset;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+
+    // Keep selected date inside visible month
+    const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+    if (currentYear === nowObj.getFullYear() && currentMonth === nowObj.getMonth()) {
+      selectedDateKey = todayKey;
+    } else {
+      const prevDay = parseDateKey(selectedDateKey).getDate();
+      selectedDateKey = formatDateKey(currentYear, currentMonth, Math.min(prevDay, totalDays));
     }
+    buildCalendar();
+  }
+
+  function jumpToToday() {
+    currentYear = nowObj.getFullYear();
+    currentMonth = nowObj.getMonth();
+    selectedDateKey = todayKey;
+    buildCalendar();
+  }
+
+  /* ========================
+   * Exercise Select View
+   * ======================== */
+  function openExerciseSelect() {
+    const d = parseDateKey(selectedDateKey);
+    document.getElementById('select-title').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 운동 선택`;
+    renderExerciseList();
+    showView('view-select');
+  }
+
+  function setTypeFilter(filter) {
+    activeTypeFilter = filter;
+    document.querySelectorAll('#type-filter-row .filter-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    renderExerciseList();
   }
 
   function renderExerciseList() {
     const list = document.getElementById('exercise-list');
     list.innerHTML = '';
-    for (let exName in userConfig) {
-      list.innerHTML += `<button class="btn" onclick="openConfig('${exName}')">${exName}</button>`;
+
+    const names = Object.keys(userConfig).filter((name) => (
+      activeTypeFilter === 'all' || userConfig[name].type === activeTypeFilter
+    ));
+
+    if (names.length === 0) {
+      list.innerHTML = `<div class="card"><div class="empty-state">해당 분류의 운동이 없습니다.<br>우측 상단 <strong>+ 새 종목</strong>으로 추가해보세요.</div></div>`;
+      return;
     }
-    list.innerHTML += `<button class="btn" style="border: 1px dashed var(--accent); color: var(--accent); background: transparent;" onclick="addNewExercise()">+ 새 운동 추가</button>`;
+
+    names.forEach((name) => {
+      const ex = userConfig[name];
+      const meta = TYPE_META[ex.type] || TYPE_META.reps;
+      const modeTag = (ex.type === 'reps' || ex.type === 'weight')
+        ? (ex.mode === 'manual' ? ' · 수동' : ' · 템포')
+        : '';
+
+      const card = document.createElement('div');
+      card.className = `ex-card ${meta.cls}`;
+      card.onclick = () => openConfig(name);
+
+      const main = document.createElement('div');
+      main.className = 'ex-card-main';
+      main.innerHTML = `
+        <div class="ex-card-top">
+          <span class="type-badge">${meta.label}</span>
+          <span class="ex-card-name">${escapeHtml(name)}</span>
+        </div>
+        <div class="ex-card-meta">${escapeHtml(summarizeSets(ex))} · 휴식 ${ex.rest}초${modeTag}</div>
+      `;
+
+      const runBtn = document.createElement('button');
+      runBtn.className = 'quick-run-btn';
+      runBtn.textContent = '⚡ 시작';
+      runBtn.onclick = (e) => {
+        e.stopPropagation();
+        quickStartExercise(name);
+      };
+
+      card.appendChild(main);
+      card.appendChild(runBtn);
+      list.appendChild(card);
+    });
   }
 
-  function addNewExercise() {
-    document.getElementById('new-ex-name').value = ''; 
-    document.getElementById('modal-add-ex').style.display = 'flex'; 
-  } 
-  function closeAddModal() { document.getElementById('modal-add-ex').style.display = 'none'; }
-  
-  function submitNewExercise(type) {
-    let name = document.getElementById('new-ex-name').value.trim();
-    if (!name) { alert("운동 이름을 입력해주세요!"); return; }
-    if (userConfig[name]) { alert("이미 존재하는 운동입니다."); return; }
-    
-    if (type === 'reps') userConfig[name] = { type: 'reps', prep: 4, sets: [10], rest: 30, speed: 1000 };
-    else if (type === 'time') userConfig[name] = { type: 'time', prep: 4, sets: [60], rest: 30 };
-    else if (type === 'weight') userConfig[name] = { type: 'weight', prep: 4, sets: [{ weight: 10, reps: 10 }], rest: 60, speed: 1500 };
-    else if (type === 'cardio') userConfig[name] = { type: 'cardio', prep: 10, sets: [{ time: 600, speed: 6.0, incline: 0 }], rest: 0 };
-    
-    localStorage.setItem('userWorkoutConfig', JSON.stringify(userConfig));
-    closeAddModal(); renderExerciseList(); 
-  }
-  
-  function deleteExercise() {
-    if (confirm(`정말 '${currentEx}' 종목을 삭제하시겠습니까?`)) {
-      delete userConfig[currentEx];
-      localStorage.setItem('userWorkoutConfig', JSON.stringify(userConfig));
-      renderExerciseList(); showView('view-select');
-    }
-  }
-
-  function openConfig(name) {
+  function quickStartExercise(name) {
+    if (!userConfig[name]) return;
     currentEx = name;
-    document.getElementById('config-title').innerText = `${name} 루틴 설정`;
-    document.getElementById('input-prep').value = userConfig[name].prep;
-    document.getElementById('input-rest').value = userConfig[name].rest;
-    
-    const speedRow = document.getElementById('speed-config-row');
-    if (userConfig[name].type === 'time' || userConfig[name].type === 'cardio') {
-      speedRow.style.display = 'none';
-    } else {
-      speedRow.style.display = 'flex';
-      document.getElementById('input-speed').value = (userConfig[name].speed / 1000).toFixed(1);
-    }
-    showView('view-config'); renderSets();
-  }
-
-  function renderSets() {
-    const container = document.getElementById('config-sets-container');
-    container.innerHTML = '';
-    const ex = userConfig[currentEx];
-    const sets = ex.sets;
-
-    sets.forEach((val, index) => {
-      let rowHtml = `<div class="set-row"><span>${index + 1}세트</span><div style="display: flex; gap: 6px; align-items:center;">`;
-      
-      if (ex.type === 'weight') {
-        rowHtml += `
-          <input type="number" class="set-input weight-input" value="${val.weight || 0}" step="0.5" style="width:55px;"><span>kg</span>
-          <input type="number" class="set-input reps-input" value="${val.reps || 10}" style="width:45px;"><span>회</span>
-        `;
-      } else if (ex.type === 'cardio') {
-        rowHtml += `
-          <input type="number" class="set-input time-input" value="${Math.floor((val.time || 600)/60)}" style="width:40px;"><span>분</span>
-          <input type="number" class="set-input speed-input" value="${val.speed || 6.0}" step="0.1" style="width:45px;"><span>속도</span>
-          <input type="number" class="set-input incline-input" value="${val.incline || 0}" style="width:35px;"><span>경사</span>
-        `;
-      } else {
-        let unit = ex.type === 'time' ? '초' : '회'; 
-        rowHtml += `<input type="number" class="set-input basic-input" value="${val}" min="1" style="width:60px;"><span> ${unit}</span>`;
-      }
-      
-      rowHtml += `</div></div>`;
-      container.innerHTML += rowHtml;
-    });
-  }
-  
-  function addSet() { 
-    const type = userConfig[currentEx].type;
-    if (type === 'weight') userConfig[currentEx].sets.push({weight: 10, reps: 10});
-    else if (type === 'cardio') userConfig[currentEx].sets.push({time: 600, speed: 6.0, incline: 0});
-    else if (type === 'time') userConfig[currentEx].sets.push(60);
-    else userConfig[currentEx].sets.push(10);
-    renderSets(); 
-  }
-
-  function removeSet() {
-    if (userConfig[currentEx].sets.length > 1) { userConfig[currentEx].sets.pop(); renderSets(); } 
-    else alert("최소 1개의 세트는 존재해야 합니다.");
-  }
-
-  function saveAndStart() {
-    userConfig[currentEx].prep = parseInt(document.getElementById('input-prep').value) || 4; 
-    userConfig[currentEx].rest = parseInt(document.getElementById('input-rest').value) || 0; 
-    
-    if (userConfig[currentEx].type === 'reps' || userConfig[currentEx].type === 'weight') {
-      let speedSec = parseFloat(document.getElementById('input-speed').value) || 1.0;
-      userConfig[currentEx].speed = speedSec * 1000; 
-    }
-
-    const rows = document.querySelectorAll('.set-row:not(#speed-config-row)');
-    let newSets = [];
-    
-    // config-section 내부의 진짜 set-row만 선택하기 위해 container 안에서만 찾음
-    const setRows = document.getElementById('config-sets-container').querySelectorAll('.set-row');
-    
-    setRows.forEach(row => {
-      if (userConfig[currentEx].type === 'weight') {
-        let w = parseFloat(row.querySelector('.weight-input').value) || 0;
-        let r = parseInt(row.querySelector('.reps-input').value) || 1;
-        newSets.push({ weight: w, reps: r });
-      } else if (userConfig[currentEx].type === 'cardio') {
-        let t = parseInt(row.querySelector('.time-input').value) || 10;
-        let s = parseFloat(row.querySelector('.speed-input').value) || 6.0;
-        let i = parseInt(row.querySelector('.incline-input').value) || 0;
-        newSets.push({ time: t * 60, speed: s, incline: i }); 
-      } else {
-        let val = parseInt(row.querySelector('.basic-input').value) || 1;
-        newSets.push(val);
-      }
-    });
-    
-    userConfig[currentEx].sets = newSets;
-    localStorage.setItem('userWorkoutConfig', JSON.stringify(userConfig));
+    appPrefs.lastEx = name;
+    savePrefs();
     initTimerView();
   }
 
-  function play(f, d) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
-    o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
-    o.start(); g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d);
+  /* ========================
+   * Add / Delete Exercise
+   * ======================== */
+  function openAddModal() {
+    const inp = document.getElementById('new-ex-name');
+    inp.value = '';
+    document.getElementById('modal-add-ex').classList.add('open');
+    setTimeout(() => inp.focus(), 100);
+  }
+
+  function closeAddModal() {
+    document.getElementById('modal-add-ex').classList.remove('open');
+  }
+
+  function submitNewExercise(type) {
+    const name = document.getElementById('new-ex-name').value.trim();
+    if (!name) { showToast('운동 이름을 입력해주세요'); return; }
+    if (userConfig[name]) { showToast('이미 같은 이름의 운동이 있습니다'); return; }
+
+    if (type === 'reps') {
+      userConfig[name] = { type: 'reps', prep: 4, sets: [15, 15, 15], rest: 45, speed: 1000, mode: 'auto', cue: 'down-up' };
+    } else if (type === 'time') {
+      userConfig[name] = { type: 'time', prep: 4, sets: [60, 60], rest: 30 };
+    } else if (type === 'weight') {
+      userConfig[name] = { type: 'weight', prep: 4, sets: [{ weight: 10, reps: 12 }, { weight: 10, reps: 12 }, { weight: 10, reps: 12 }], rest: 60, speed: 1500, mode: 'manual' };
+    } else {
+      userConfig[name] = { type: 'cardio', prep: 5, sets: [{ time: 1200, speed: 6.0, incline: 2 }], rest: 0 };
+    }
+
+    saveConfig();
+    closeAddModal();
+    setTypeFilter('all');
+    openConfig(name);
+    showToast(`'${name}' 종목이 추가되었습니다`);
+  }
+
+  function deleteExercise() {
+    if (!confirm(`'${currentEx}' 종목을 삭제할까요?\n(기존 달력 기록은 유지됩니다)`)) return;
+    delete userConfig[currentEx];
+    if (appPrefs.lastEx === currentEx) {
+      appPrefs.lastEx = null;
+      savePrefs();
+    }
+    saveConfig();
+    renderExerciseList();
+    showView('view-select');
+    showToast('종목이 삭제되었습니다');
+  }
+
+  /* ========================
+   * Routine Config View (Live Draft Sync — Never Loses Edits!)
+   * ======================== */
+  function openConfig(name) {
+    currentEx = name;
+    configDraft = normalizeExercise(userConfig[name]);
+    document.getElementById('config-title').textContent = `${name} 설정`;
+    renderConfigForm();
+    showView('view-config');
+  }
+
+  function renderConfigForm() {
+    document.getElementById('input-prep').value = configDraft.prep;
+    document.getElementById('input-rest').value = configDraft.rest;
+
+    const isRepOrWeight = configDraft.type === 'reps' || configDraft.type === 'weight';
+    document.getElementById('mode-config-row').style.display = isRepOrWeight ? 'flex' : 'none';
+
+    if (isRepOrWeight) {
+      document.getElementById('seg-manual').classList.toggle('active', configDraft.mode === 'manual');
+      document.getElementById('seg-auto').classList.toggle('active', configDraft.mode === 'auto');
+    }
+
+    const showTempo = isRepOrWeight && configDraft.mode === 'auto';
+    document.getElementById('speed-config-row').style.display = showTempo ? 'flex' : 'none';
+    if (showTempo) {
+      document.getElementById('input-speed').value = (configDraft.speed / 1000).toFixed(1);
+    }
+
+    const showCue = configDraft.type === 'reps' && configDraft.mode === 'auto';
+    document.getElementById('cue-config-row').style.display = showCue ? 'flex' : 'none';
+    if (showCue) {
+      document.getElementById('input-cue').value = configDraft.cue || 'down-up';
+    }
+
+    renderConfigSets();
+  }
+
+  function adjustConfigScalar(field, delta, min, max) {
+    const next = Math.min(max, Math.max(min, (Number(configDraft[field]) || 0) + delta));
+    configDraft[field] = next;
+    document.getElementById(`input-${field}`).value = next;
+  }
+
+  function onConfigScalarInput(field, raw) {
+    const num = parseInt(raw, 10);
+    configDraft[field] = Number.isNaN(num) ? 0 : Math.max(0, num);
+  }
+
+  function setConfigMode(mode) {
+    configDraft.mode = mode;
+    renderConfigForm();
+  }
+
+  function adjustConfigSpeed(deltaSec) {
+    const curSec = (configDraft.speed || 1000) / 1000;
+    const nextSec = Math.round(Math.min(10, Math.max(0.2, curSec + deltaSec)) * 10) / 10;
+    configDraft.speed = Math.round(nextSec * 1000);
+    document.getElementById('input-speed').value = nextSec.toFixed(1);
+  }
+
+  function onConfigSpeedInput(raw) {
+    const val = parseFloat(raw);
+    if (!Number.isNaN(val) && val >= 0.2) {
+      configDraft.speed = Math.round(val * 1000);
+    }
+  }
+
+  function onConfigCueChange(val) {
+    configDraft.cue = val;
+  }
+
+  function renderConfigSets() {
+    const container = document.getElementById('config-sets-container');
+    const sets = configDraft.sets;
+    document.getElementById('config-set-count').textContent = `총 ${sets.length}세트`;
+    container.innerHTML = '';
+
+    sets.forEach((val, idx) => {
+      const card = document.createElement('div');
+      card.className = 'set-card';
+
+      const deleteBtnHtml = sets.length > 1
+        ? `<button class="mini-action del" onclick="removeConfigSetAt(${idx})">삭제</button>`
+        : '';
+
+      if (configDraft.type === 'weight') {
+        card.innerHTML = `
+          <div class="set-card-head">
+            <span class="set-badge">${idx + 1}세트</span>
+            ${deleteBtnHtml}
+          </div>
+          <div class="set-fields-grid">
+            <div class="field-block">
+              <span class="field-caption">무게 (kg)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'weight', -1)">−</button>
+                <input class="step-input" type="number" step="0.5" min="0" value="${val.weight}" oninput="updateDraftSet(${idx}, 'weight', this.value)">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'weight', 1)">+</button>
+              </div>
+            </div>
+            <div class="field-block">
+              <span class="field-caption">횟수 (회)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'reps', -1)">−</button>
+                <input class="step-input" type="number" min="1" value="${val.reps}" oninput="updateDraftSet(${idx}, 'reps', this.value)">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'reps', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (configDraft.type === 'cardio') {
+        const mins = Math.max(1, Math.round((val.time || 600) / 60));
+        card.innerHTML = `
+          <div class="set-card-head">
+            <span class="set-badge">${idx + 1}구간</span>
+            ${deleteBtnHtml}
+          </div>
+          <div class="set-fields-grid">
+            <div class="field-block compact">
+              <span class="field-caption">시간 (분)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'timeMin', -1)">−</button>
+                <input class="step-input" type="number" min="1" value="${mins}" oninput="updateDraftSet(${idx}, 'timeMin', this.value)">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'timeMin', 1)">+</button>
+              </div>
+            </div>
+            <div class="field-block compact">
+              <span class="field-caption">속도 (km/h)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'speed', -0.5)">−</button>
+                <input class="step-input" type="number" step="0.1" min="0.5" value="${val.speed}" oninput="updateDraftSet(${idx}, 'speed', this.value)">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'speed', 0.5)">+</button>
+              </div>
+            </div>
+            <div class="field-block compact">
+              <span class="field-caption">경사도</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'incline', -1)">−</button>
+                <input class="step-input" type="number" min="0" value="${val.incline}" oninput="updateDraftSet(${idx}, 'incline', this.value)">
+                <button class="step-btn" onclick="stepDraftSet(${idx}, 'incline', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const isTime = configDraft.type === 'time';
+        const step = isTime ? 5 : 1;
+        const unit = isTime ? '초' : '회';
+        card.innerHTML = `
+          <div class="set-card-head">
+            <span class="set-badge">${idx + 1}세트</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center;">
+                <div class="stepper">
+                  <button class="step-btn" onclick="stepDraftSet(${idx}, 'basic', ${-step})">−</button>
+                  <input class="step-input" type="number" min="1" value="${val}" oninput="updateDraftSet(${idx}, 'basic', this.value)">
+                  <button class="step-btn" onclick="stepDraftSet(${idx}, 'basic', ${step})">+</button>
+                </div>
+                <span class="step-unit">${unit}</span>
+              </div>
+              ${deleteBtnHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function stepDraftSet(idx, field, delta) {
+    const sets = configDraft.sets;
+    if (field === 'basic') {
+      sets[idx] = Math.max(1, (Number(sets[idx]) || 1) + delta);
+    } else if (field === 'weight') {
+      sets[idx].weight = Math.max(0, Math.round(((Number(sets[idx].weight) || 0) + delta) * 10) / 10);
+    } else if (field === 'reps') {
+      sets[idx].reps = Math.max(1, (Number(sets[idx].reps) || 1) + delta);
+    } else if (field === 'timeMin') {
+      const curMin = Math.round((sets[idx].time || 60) / 60);
+      sets[idx].time = Math.max(1, curMin + delta) * 60;
+    } else if (field === 'speed') {
+      sets[idx].speed = Math.max(0.5, Math.round(((Number(sets[idx].speed) || 1) + delta) * 10) / 10);
+    } else if (field === 'incline') {
+      sets[idx].incline = Math.max(0, (Number(sets[idx].incline) || 0) + delta);
+    }
+    renderConfigSets();
+  }
+
+  function updateDraftSet(idx, field, raw) {
+    const sets = configDraft.sets;
+    if (field === 'basic') {
+      const v = parseInt(raw, 10);
+      if (!Number.isNaN(v)) sets[idx] = Math.max(1, v);
+    } else if (field === 'weight') {
+      const v = parseFloat(raw);
+      if (!Number.isNaN(v)) sets[idx].weight = Math.max(0, v);
+    } else if (field === 'reps') {
+      const v = parseInt(raw, 10);
+      if (!Number.isNaN(v)) sets[idx].reps = Math.max(1, v);
+    } else if (field === 'timeMin') {
+      const v = parseInt(raw, 10);
+      if (!Number.isNaN(v)) sets[idx].time = Math.max(1, v) * 60;
+    } else if (field === 'speed') {
+      const v = parseFloat(raw);
+      if (!Number.isNaN(v)) sets[idx].speed = Math.max(0.5, v);
+    } else if (field === 'incline') {
+      const v = parseInt(raw, 10);
+      if (!Number.isNaN(v)) sets[idx].incline = Math.max(0, v);
+    }
+  }
+
+  function addConfigSet() {
+    const sets = configDraft.sets;
+    const last = sets[sets.length - 1];
+    sets.push(deepClone(last));
+    renderConfigSets();
+  }
+
+  function removeConfigSet() {
+    if (configDraft.sets.length <= 1) {
+      showToast('최소 1세트는 필요합니다');
+      return;
+    }
+    configDraft.sets.pop();
+    renderConfigSets();
+  }
+
+  function removeConfigSetAt(idx) {
+    if (configDraft.sets.length <= 1) {
+      showToast('최소 1세트는 필요합니다');
+      return;
+    }
+    configDraft.sets.splice(idx, 1);
+    renderConfigSets();
+  }
+
+  function commitConfigDraft() {
+    userConfig[currentEx] = normalizeExercise(configDraft);
+    saveConfig();
+  }
+
+  function saveConfigOnly() {
+    commitConfigDraft();
+    renderExerciseList();
+    showView('view-select');
+    showToast('루틴이 저장되었습니다');
+  }
+
+  function saveAndStart() {
+    commitConfigDraft();
+    appPrefs.lastEx = currentEx;
+    savePrefs();
+    initTimerView();
+  }
+
+  /* ========================
+   * Edit Saved Record Modal (Live Sync — Never Loses Edits!)
+   * ======================== */
+  function openEditRecordModal(idx) {
+    const history = loadHistory();
+    const rec = history[selectedDateKey]?.[idx];
+    if (!rec) return;
+
+    currentEditRecordIndex = idx;
+    if (typeof rec === 'string') {
+      currentEditRecordData = {
+        name: rec,
+        details: userConfig[rec] ? deepClone(userConfig[rec]) : { type: 'reps', sets: [10] }
+      };
+    } else {
+      currentEditRecordData = deepClone(rec);
+      currentEditRecordData.details = normalizeExercise(currentEditRecordData.details);
+    }
+
+    document.getElementById('edit-rec-name').value = currentEditRecordData.name;
+    renderEditRecSets();
+    document.getElementById('modal-edit-record').classList.add('open');
+  }
+
+  function closeEditRecordModal() {
+    document.getElementById('modal-edit-record').classList.remove('open');
+    currentEditRecordIndex = null;
+    currentEditRecordData = null;
+  }
+
+  function renderEditRecSets() {
+    const container = document.getElementById('edit-rec-sets-container');
+    container.innerHTML = '';
+    const sets = currentEditRecordData.details.sets;
+    const type = currentEditRecordData.details.type;
+
+    sets.forEach((val, idx) => {
+      const card = document.createElement('div');
+      card.className = 'set-card';
+
+      if (type === 'weight') {
+        card.innerHTML = `
+          <div class="set-card-head"><span class="set-badge">${idx + 1}세트</span></div>
+          <div class="set-fields-grid">
+            <div class="field-block">
+              <span class="field-caption">무게 (kg)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'weight', -1)">−</button>
+                <input class="step-input" type="number" step="0.5" value="${val.weight}" oninput="updateEditRec(${idx}, 'weight', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'weight', 1)">+</button>
+              </div>
+            </div>
+            <div class="field-block">
+              <span class="field-caption">횟수 (회)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'reps', -1)">−</button>
+                <input class="step-input" type="number" min="1" value="${val.reps}" oninput="updateEditRec(${idx}, 'reps', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'reps', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'cardio') {
+        const mins = Math.max(1, Math.round((val.time || 600) / 60));
+        card.innerHTML = `
+          <div class="set-card-head"><span class="set-badge">${idx + 1}구간</span></div>
+          <div class="set-fields-grid">
+            <div class="field-block compact">
+              <span class="field-caption">시간 (분)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'timeMin', -1)">−</button>
+                <input class="step-input" type="number" min="1" value="${mins}" oninput="updateEditRec(${idx}, 'timeMin', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'timeMin', 1)">+</button>
+              </div>
+            </div>
+            <div class="field-block compact">
+              <span class="field-caption">속도</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'speed', -0.5)">−</button>
+                <input class="step-input" type="number" step="0.1" value="${val.speed}" oninput="updateEditRec(${idx}, 'speed', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'speed', 0.5)">+</button>
+              </div>
+            </div>
+            <div class="field-block compact">
+              <span class="field-caption">경사</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'incline', -1)">−</button>
+                <input class="step-input" type="number" min="0" value="${val.incline}" oninput="updateEditRec(${idx}, 'incline', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'incline', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const isTime = type === 'time';
+        const step = isTime ? 5 : 1;
+        const unit = isTime ? '초' : '회';
+        card.innerHTML = `
+          <div class="set-card-head">
+            <span class="set-badge">${idx + 1}세트</span>
+            <div style="display:flex; align-items:center;">
+              <div class="stepper">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'basic', ${-step})">−</button>
+                <input class="step-input" type="number" min="1" value="${val}" oninput="updateEditRec(${idx}, 'basic', this.value)">
+                <button class="step-btn" onclick="stepEditRec(${idx}, 'basic', ${step})">+</button>
+              </div>
+              <span class="step-unit">${unit}</span>
+            </div>
+          </div>
+        `;
+      }
+      container.appendChild(card);
+    });
+  }
+
+  function stepEditRec(idx, field, delta) {
+    const sets = currentEditRecordData.details.sets;
+    if (field === 'basic') sets[idx] = Math.max(1, (Number(sets[idx]) || 1) + delta);
+    else if (field === 'weight') sets[idx].weight = Math.max(0, Math.round(((Number(sets[idx].weight) || 0) + delta) * 10) / 10);
+    else if (field === 'reps') sets[idx].reps = Math.max(1, (Number(sets[idx].reps) || 1) + delta);
+    else if (field === 'timeMin') sets[idx].time = Math.max(1, Math.round((sets[idx].time || 60) / 60) + delta) * 60;
+    else if (field === 'speed') sets[idx].speed = Math.max(0.5, Math.round(((Number(sets[idx].speed) || 1) + delta) * 10) / 10);
+    else if (field === 'incline') sets[idx].incline = Math.max(0, (Number(sets[idx].incline) || 0) + delta);
+    renderEditRecSets();
+  }
+
+  function updateEditRec(idx, field, raw) {
+    const sets = currentEditRecordData.details.sets;
+    if (field === 'basic') { const v = parseInt(raw, 10); if (!Number.isNaN(v)) sets[idx] = Math.max(1, v); }
+    else if (field === 'weight') { const v = parseFloat(raw); if (!Number.isNaN(v)) sets[idx].weight = Math.max(0, v); }
+    else if (field === 'reps') { const v = parseInt(raw, 10); if (!Number.isNaN(v)) sets[idx].reps = Math.max(1, v); }
+    else if (field === 'timeMin') { const v = parseInt(raw, 10); if (!Number.isNaN(v)) sets[idx].time = Math.max(1, v) * 60; }
+    else if (field === 'speed') { const v = parseFloat(raw); if (!Number.isNaN(v)) sets[idx].speed = Math.max(0.5, v); }
+    else if (field === 'incline') { const v = parseInt(raw, 10); if (!Number.isNaN(v)) sets[idx].incline = Math.max(0, v); }
+  }
+
+  function addEditRecSet() {
+    const sets = currentEditRecordData.details.sets;
+    sets.push(deepClone(sets[sets.length - 1]));
+    renderEditRecSets();
+  }
+
+  function removeEditRecSet() {
+    if (currentEditRecordData.details.sets.length <= 1) {
+      showToast('최소 1세트는 필요합니다');
+      return;
+    }
+    currentEditRecordData.details.sets.pop();
+    renderEditRecSets();
+  }
+
+  function saveRecordEdit() {
+    const newName = document.getElementById('edit-rec-name').value.trim();
+    if (!newName) { showToast('운동 이름을 입력해주세요'); return; }
+    currentEditRecordData.name = newName;
+
+    const history = loadHistory();
+    if (history[selectedDateKey] && history[selectedDateKey][currentEditRecordIndex] !== undefined) {
+      history[selectedDateKey][currentEditRecordIndex] = currentEditRecordData;
+      saveHistory(history);
+    }
+    closeEditRecordModal();
+    buildCalendar();
+    showToast('기록이 수정되었습니다');
+  }
+
+  function deleteRecord(idx) {
+    if (!confirm('이 운동 기록을 삭제할까요?')) return;
+    const history = loadHistory();
+    if (history[selectedDateKey]) {
+      history[selectedDateKey].splice(idx, 1);
+      if (history[selectedDateKey].length === 0) delete history[selectedDateKey];
+      saveHistory(history);
+      buildCalendar();
+      showToast('기록이 삭제되었습니다');
+    }
+  }
+
+  /* ========================
+   * Audio, Vibration & Wake Lock
+   * ======================== */
+  let audioCtx = null;
+  let wakeLock = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function beep(freq, durationSec = 0.14, gainVal = 0.25) {
+    if (!appPrefs.sound) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + durationSec);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + durationSec);
+    } catch {}
+  }
+
+  function playFanfare() {
+    if (!appPrefs.sound) return;
+    beep(523.25, 0.15, 0.22);
+    setTimeout(() => beep(659.25, 0.15, 0.22), 140);
+    setTimeout(() => beep(783.99, 0.35, 0.28), 280);
+  }
+
+  function vibrate(pattern) {
+    if (!appPrefs.vibrate) return;
+    if ('vibrate' in navigator) {
+      try { navigator.vibrate(pattern); } catch {}
+    }
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (document.getElementById('view-timer').classList.contains('active') && timer.phase !== 'done' && timer.phase !== 'idle') {
+        requestWakeLock();
+      }
+    }
+  });
+
+  function syncPrefButtons() {
+    const sBtn = document.getElementById('btn-toggle-sound');
+    const vBtn = document.getElementById('btn-toggle-vibrate');
+    sBtn.textContent = appPrefs.sound ? '🔊' : '🔇';
+    sBtn.classList.toggle('active-toggle', appPrefs.sound);
+    vBtn.textContent = appPrefs.vibrate ? '📳' : '📴';
+    vBtn.classList.toggle('active-toggle', appPrefs.vibrate);
+
+    const setS = document.getElementById('settings-sound-btn');
+    const setV = document.getElementById('settings-vibrate-btn');
+    if (setS) {
+      setS.textContent = appPrefs.sound ? '켜짐' : '꺼짐';
+      setS.classList.toggle('active-toggle', appPrefs.sound);
+    }
+    if (setV) {
+      setV.textContent = appPrefs.vibrate ? '켜짐' : '꺼짐';
+      setV.classList.toggle('active-toggle', appPrefs.vibrate);
+    }
+  }
+
+  function togglePref(key) {
+    appPrefs[key] = !appPrefs[key];
+    savePrefs();
+    syncPrefButtons();
+    if (key === 'sound' && appPrefs.sound) beep(660, 0.1);
+    if (key === 'vibrate' && appPrefs.vibrate) vibrate(40);
+  }
+
+  /* ========================
+   * Drift-Free Workout Timer Engine
+   * ======================== */
+  const timer = {
+    cfg: null,
+    phase: 'idle', // idle | prep | work-countdown | work-auto-reps | work-manual | rest | done
+    setIndex: 0,
+    completedSets: [],
+    isPaused: false,
+    wasPausedBeforeModal: false,
+    loopId: null,
+    workoutStartMs: 0,
+    // Countdown phase state
+    phaseTotalMs: 0,
+    phaseEndMs: 0,
+    pausedRemainingMs: 0,
+    lastAnnouncedSec: null,
+    // Auto-reps phase state
+    repCurrent: 1,
+    repTotal: 1,
+    repPhase: 0, // 0 = first half (down), 1 = second half (up)
+    nextRepTickMs: 0,
+    pausedRepDelayMs: 0,
+    // Manual set elapsed state
+    manualStartMs: 0,
+    manualElapsedPausedMs: 0
+  };
+
+  function stopTimerLoop() {
+    if (timer.loopId) {
+      clearInterval(timer.loopId);
+      timer.loopId = null;
+    }
+  }
+
+  function setRing(progress01, colorVar) {
+    const wrap = document.getElementById('ring-wrap');
+    wrap.style.setProperty('--ring-color', colorVar);
+    const circle = document.getElementById('ring-progress');
+    const clamped = Math.max(0, Math.min(1, progress01));
+    circle.setAttribute('stroke-dasharray', RING_CIRCUMFERENCE.toFixed(2));
+    circle.setAttribute('stroke-dashoffset', (RING_CIRCUMFERENCE * (1 - clamped)).toFixed(2));
+  }
+
+  function renderSetProgressBar() {
+    const bar = document.getElementById('set-progress-bar');
+    const total = timer.cfg.sets.length;
+    bar.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'set-seg';
+      if (i < timer.completedSets.length || timer.phase === 'done') {
+        seg.classList.add('done');
+      } else if (i === timer.setIndex && timer.phase !== 'idle') {
+        seg.classList.add('current');
+      }
+      bar.appendChild(seg);
+    }
+  }
+
+  function updateNextUpBanner() {
+    const card = document.getElementById('next-up-card');
+    const val = document.getElementById('next-up-val');
+    const sets = timer.cfg.sets;
+
+    if (timer.phase === 'done') {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'flex';
+
+    if (timer.phase === 'idle' || timer.phase === 'prep') {
+      val.textContent = `1세트 · ${describeSingleSet(timer.cfg.type, sets[0])}`;
+    } else if (timer.phase === 'rest') {
+      const nextIdx = timer.setIndex + 1;
+      val.textContent = `${nextIdx + 1}세트 · ${describeSingleSet(timer.cfg.type, sets[nextIdx])}`;
+    } else {
+      const nextIdx = timer.setIndex + 1;
+      if (nextIdx < sets.length) {
+        val.textContent = `${nextIdx + 1}세트 · ${describeSingleSet(timer.cfg.type, sets[nextIdx])}`;
+      } else {
+        val.textContent = '마지막 세트입니다 🔥';
+      }
+    }
+  }
+
+  function updateTimerControlsVisibility() {
+    const p = timer.phase;
+    document.getElementById('btn-run').style.display = p === 'idle' ? 'inline-flex' : 'none';
+    document.getElementById('btn-manual-done').style.display = p === 'work-manual' ? 'inline-flex' : 'none';
+    document.getElementById('rest-controls').style.display = p === 'rest' ? 'grid' : 'none';
+
+    const canPause = (p === 'prep' || p === 'work-countdown' || p === 'work-auto-reps' || p === 'rest');
+    const pauseBtn = document.getElementById('btn-pause');
+    pauseBtn.style.display = canPause ? 'inline-flex' : 'none';
+    pauseBtn.textContent = timer.isPaused ? '▶️ 재개하기' : '⏸️ 일시정지';
+
+    const isRunning = (p !== 'idle' && p !== 'done');
+    document.getElementById('active-bottom-row').style.display = isRunning ? 'grid' : 'none';
+    document.getElementById('done-buttons').style.display = p === 'done' ? 'flex' : 'none';
+
+    if (p === 'work-manual') {
+      const isLast = timer.setIndex >= timer.cfg.sets.length - 1;
+      document.getElementById('btn-manual-done').textContent = isLast
+        ? '✓ 마지막 세트 완료'
+        : (timer.cfg.rest > 0 ? '✓ 세트 완료 → 휴식' : '✓ 세트 완료 → 다음 세트');
+    }
   }
 
   function initTimerView() {
-    isCancelled = false; 
-    document.getElementById('ex-name').innerText = `${currentMonth + 1}월 ${selectedDayNumber}일 - ${currentEx}`;
-    document.getElementById('ex-label').innerText = "준비";
-    document.getElementById('ex-main').innerText = userConfig[currentEx].prep;
-    document.getElementById('ex-sub').innerText = "시작을 누르면 카운트가 시작됩니다";
-    
-    document.getElementById('btn-run').style.display = 'block'; 
-    document.getElementById('btn-abort').style.display = 'none';
-    document.getElementById('btn-force-complete').style.display = 'none'; 
-    document.getElementById('action-buttons').style.display = 'none';
+    stopTimerLoop();
+    timer.cfg = normalizeExercise(userConfig[currentEx]);
+    timer.phase = 'idle';
+    timer.setIndex = 0;
+    timer.completedSets = [];
+    timer.isPaused = false;
+    timer.workoutStartMs = 0;
+
+    const d = parseDateKey(selectedDateKey);
+    document.getElementById('timer-ex-name').textContent = `${currentEx} · ${d.getMonth() + 1}/${d.getDate()}`;
+    document.getElementById('timer-phase-pill').textContent = '대기 중';
+
+    const mainEl = document.getElementById('timer-main');
+    mainEl.classList.remove('compact-text');
+    mainEl.textContent = timer.cfg.prep > 0 ? `${timer.cfg.prep}s` : 'GO';
+    document.getElementById('timer-sub').textContent = `${timer.cfg.sets.length}세트 · 휴식 ${timer.cfg.rest}초`;
+
+    setRing(1, 'var(--accent)');
+    syncPrefButtons();
+    renderSetProgressBar();
+    updateNextUpBanner();
+    updateTimerControlsVisibility();
     showView('view-timer');
+  }
+
+  function startWorkout() {
+    ensureAudio();
     requestWakeLock();
-  }
+    timer.workoutStartMs = Date.now();
+    timer.setIndex = 0;
+    timer.completedSets = [];
+    timer.isPaused = false;
 
-  async function startEngine() {
-    if (audioCtx?.state === 'suspended') audioCtx.resume();
-    document.getElementById('btn-run').style.display = 'none'; 
-    document.getElementById('btn-abort').style.display = 'block'; 
-    document.getElementById('btn-force-complete').style.display = 'block'; 
-    
-    const cfg = userConfig[currentEx]; 
-    
-    await countdown("준비", cfg.prep, cfg.speed, cfg.type);
-    if(isCancelled) return;
-
-    for (let i = 0; i < cfg.sets.length; i++) {
-      await performSet(i + 1, cfg.sets[i], cfg.speed, cfg.type);
-      if(isCancelled) return;
-      if (i < cfg.sets.length - 1 && cfg.rest > 0) {
-        await countdown(`휴식 (${i+1}세트 완료)`, cfg.rest, cfg.speed, cfg.type);
-        if(isCancelled) return;
-      }
+    if (timer.cfg.prep > 0) {
+      enterCountdownPhase('prep', timer.cfg.prep * 1000);
+    } else {
+      startCurrentSet();
     }
-    if(!isCancelled) finishWorkout();
+
+    stopTimerLoop();
+    timer.loopId = setInterval(tickTimer, 50);
   }
 
-  function abortWorkout() {
-    isCancelled = true;
-    if (activeInterval) clearInterval(activeInterval); 
-    if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
-    if (resolveCurrentPromise) resolveCurrentPromise();
-    showView('view-cal');
-    releaseWakeLock();
-  }
+  function enterCountdownPhase(phaseName, durationMs) {
+    timer.phase = phaseName;
+    timer.phaseTotalMs = Math.max(1000, durationMs);
+    timer.phaseEndMs = Date.now() + durationMs;
+    timer.lastAnnouncedSec = Math.ceil(durationMs / 1000) + 1;
+    timer.isPaused = false;
 
-  function forceComplete() {
-    isCancelled = true; 
-    if (activeInterval) clearInterval(activeInterval);
-    if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
-    if (resolveCurrentPromise) resolveCurrentPromise();
-    finishWorkout(); 
-  }
+    const mainEl = document.getElementById('timer-main');
+    mainEl.classList.remove('compact-text');
 
-  function countdown(label, seconds, speed, type) {
-    return new Promise(resolve => {
-      resolveCurrentPromise = resolve;
-      let count = seconds;
-      document.getElementById('ex-label').innerText = label;
-      document.getElementById('ex-sub').innerText = "";
-      document.getElementById('ex-main').innerText = count;
-
-      let phase = 0;
-
-      if(count <= 0) { resolve(); return; }
-
-      function handleTick() {
-        if (type === 'reps' || type === 'weight') {
-          if (count <= 4 && count > 0) {
-            if (!tempoInterval) {
-               play(300, 0.15); phase = 1;
-               tempoInterval = setInterval(() => {
-                 if(isCancelled) { clearInterval(tempoInterval); tempoInterval = null; return; }
-                 if (phase === 0) { play(300, 0.15); phase = 1; }
-                 else { play(600, 0.15); phase = 0; }
-               }, speed);
-            }
-          } else if (count === 0) {
-            if (activeInterval) clearInterval(activeInterval);
-            if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
-            play(880, 0.4); setTimeout(resolve, 1000);
-          }
-        } else { 
-          if (count <= 5 && count > 0) play(440, 0.2);
-          else if (count === 0) {
-            if (activeInterval) clearInterval(activeInterval);
-            if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
-            play(880, 0.4); setTimeout(resolve, 1000);
-          }
-        }
-      }
-
-      handleTick();
-
-      activeInterval = setInterval(() => {
-        if(isCancelled) {
-          if (activeInterval) clearInterval(activeInterval);
-          if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
-          return;
-        }
-        count--;
-        if(count >= 0) {
-          document.getElementById('ex-main').innerText = count;
-          handleTick();
-        }
-      }, 1000);
-    });
-  }
-
-  function performSet(setNum, setConfig, speed, type) {
-    return new Promise(resolve => {
-      resolveCurrentPromise = resolve;
-      document.getElementById('ex-label').innerText = `${setNum}세트 진행 중`;
-      
-      if (type === 'cardio') {
-        let timeLeft = setConfig.time;
-        document.getElementById('ex-main').innerText = `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, '0')}`;
-        document.getElementById('ex-sub').innerText = `속도: ${setConfig.speed} / 경사도: ${setConfig.incline}`;
-        play(440, 0.3); 
-        
-        activeInterval = setInterval(() => {
-          if(isCancelled) { clearInterval(activeInterval); return; }
-          timeLeft--;
-          
-          let min = Math.floor(timeLeft / 60);
-          let sec = String(timeLeft % 60).padStart(2, '0');
-          document.getElementById('ex-main').innerText = `${min}:${sec}`;
-          
-          if (timeLeft <= 5 && timeLeft > 0) play(440, 0.2); 
-          else if (timeLeft === 0) {
-            play(880, 0.5); clearInterval(activeInterval); setTimeout(resolve, 1000);
-          }
-        }, 1000);
-
-      } else if (type === 'time') {
-        let timeLeft = setConfig;
-        document.getElementById('ex-main').innerText = timeLeft;
-        document.getElementById('ex-sub').innerText = "🔥 끝까지 버티세요!";
-        play(440, 0.3); 
-        
-        activeInterval = setInterval(() => {
-          if(isCancelled) { clearInterval(activeInterval); return; }
-          timeLeft--;
-          document.getElementById('ex-main').innerText = timeLeft;
-          
-          if (timeLeft <= 5 && timeLeft > 0) play(440, 0.2); 
-          else if (timeLeft === 0) {
-            play(880, 0.5); clearInterval(activeInterval); setTimeout(resolve, 1000);
-          }
-        }, 1000);
-        
-      } else if (type === 'weight') {
-        let currentRep = 1; let phase = 0; 
-        let totalReps = setConfig.reps;
-        document.getElementById('ex-main').innerText = `${currentRep} / ${totalReps}`;
-        document.getElementById('ex-sub').innerText = `목표 중량: ${setConfig.weight}kg`;
-        play(300, 0.15); phase = 1;
-        
-        activeInterval = setInterval(() => {
-          if(isCancelled) { clearInterval(activeInterval); return; }
-          document.getElementById('ex-main').innerText = `${currentRep} / ${totalReps}`;
-          
-          if (phase === 0) { play(300, 0.15); phase = 1; } 
-          else {
-            play(600, 0.15); 
-            if (currentRep >= totalReps) { clearInterval(activeInterval); setTimeout(resolve, speed); } 
-            else { currentRep++; phase = 0; }
-          }
-        }, speed);
-
+    if (phaseName === 'prep') {
+      document.getElementById('timer-phase-pill').textContent = '준비';
+      document.getElementById('timer-sub').textContent = '자세를 잡아주세요';
+      setRing(1, 'var(--amber)');
+    } else if (phaseName === 'rest') {
+      document.getElementById('timer-phase-pill').textContent = `휴식 (${timer.setIndex + 1}세트 완료)`;
+      document.getElementById('timer-sub').textContent = '호흡을 가다듬으세요';
+      setRing(1, 'var(--cyan)');
+    } else if (phaseName === 'work-countdown') {
+      const setCfg = timer.cfg.sets[timer.setIndex];
+      document.getElementById('timer-phase-pill').textContent = `${timer.setIndex + 1} / ${timer.cfg.sets.length} 세트`;
+      if (timer.cfg.type === 'cardio') {
+        document.getElementById('timer-sub').textContent = `속도 ${setCfg.speed} · 경사 ${setCfg.incline}`;
       } else {
-        // 기존 reps
-        let currentRep = 1; let phase = 0; 
-        let totalReps = setConfig;
-        document.getElementById('ex-main').innerText = `${currentRep} / ${totalReps}`;
-        document.getElementById('ex-sub').innerText = "⬇️ 내려가기";
-        play(300, 0.15); phase = 1;
-        
-        activeInterval = setInterval(() => {
-          if(isCancelled) { clearInterval(activeInterval); return; }
-          document.getElementById('ex-main').innerText = `${currentRep} / ${totalReps}`;
-          document.getElementById('ex-sub').innerText = phase === 0 ? "⬇️ 내려가기" : "⬆️ 올라오기";
-          
-          if (phase === 0) { play(300, 0.15); phase = 1; } 
-          else {
-            play(600, 0.15); 
-            if (currentRep >= totalReps) { clearInterval(activeInterval); setTimeout(resolve, speed); } 
-            else { currentRep++; phase = 0; }
-          }
-        }, speed);
+        document.getElementById('timer-sub').textContent = '🔥 끝까지 버티세요!';
       }
-    });
+      setRing(1, 'var(--accent)');
+      beep(520, 0.2);
+      vibrate(60);
+    }
+
+    renderSetProgressBar();
+    updateNextUpBanner();
+    updateTimerControlsVisibility();
+    tickTimer();
   }
 
-  function finishWorkout() {
-    document.getElementById('btn-abort').style.display = 'none';
-    document.getElementById('btn-force-complete').style.display = 'none'; 
-    document.getElementById('ex-label').innerText = "🎉 완료"; 
-    document.getElementById('ex-main').innerText = "오운완!"; 
-    document.getElementById('ex-sub').innerText = "정말 수고하셨습니다";
-    document.getElementById('action-buttons').style.display = 'block';
+  function startCurrentSet() {
+    const cfg = timer.cfg;
+    const setVal = cfg.sets[timer.setIndex];
+
+    if (cfg.type === 'time') {
+      enterCountdownPhase('work-countdown', (Number(setVal) || 30) * 1000);
+      return;
+    }
+
+    if (cfg.type === 'cardio') {
+      enterCountdownPhase('work-countdown', (Number(setVal.time) || 600) * 1000);
+      return;
+    }
+
+    // reps or weight
+    if (cfg.mode === 'manual') {
+      timer.phase = 'work-manual';
+      timer.isPaused = false;
+      timer.manualStartMs = Date.now();
+      timer.manualElapsedPausedMs = 0;
+
+      document.getElementById('timer-phase-pill').textContent = `${timer.setIndex + 1} / ${cfg.sets.length} 세트`;
+      const mainEl = document.getElementById('timer-main');
+      if (cfg.type === 'weight') {
+        mainEl.classList.add('compact-text');
+        mainEl.textContent = `${setVal.weight}kg × ${setVal.reps}`;
+      } else {
+        mainEl.classList.remove('compact-text');
+        mainEl.textContent = `${setVal}회`;
+      }
+      document.getElementById('timer-sub').textContent = '경과 00:00 · 완료 후 버튼 탭';
+      setRing(1, 'var(--accent)');
+      beep(580, 0.2);
+      vibrate(60);
+      renderSetProgressBar();
+      updateNextUpBanner();
+      updateTimerControlsVisibility();
+      return;
+    }
+
+    // Auto tempo mode (reps or weight)
+    timer.phase = 'work-auto-reps';
+    timer.isPaused = false;
+    timer.repCurrent = 1;
+    timer.repTotal = cfg.type === 'weight' ? (Number(setVal.reps) || 10) : (Number(setVal) || 10);
+    timer.repPhase = 0; // start eccentric/down beat immediately
+    timer.nextRepTickMs = Date.now() + cfg.speed;
+
+    document.getElementById('timer-phase-pill').textContent = `${timer.setIndex + 1} / ${cfg.sets.length} 세트`;
+    const mainEl = document.getElementById('timer-main');
+    mainEl.classList.remove('compact-text');
+    mainEl.textContent = `${timer.repCurrent} / ${timer.repTotal}`;
+    updateAutoRepSub(setVal);
+    setRing(0.5 / timer.repTotal, 'var(--accent)');
+    beep(320, 0.14);
+    vibrate(25);
+
+    renderSetProgressBar();
+    updateNextUpBanner();
+    updateTimerControlsVisibility();
+  }
+
+  function updateAutoRepSub(setVal) {
+    const cfg = timer.cfg;
+    const subEl = document.getElementById('timer-sub');
+    if (cfg.type === 'weight') {
+      subEl.textContent = `목표 중량: ${setVal.weight}kg`;
+      return;
+    }
+    const cue = cfg.cue || 'down-up';
+    if (cue === 'none') {
+      subEl.textContent = `템포 ${(cfg.speed / 1000).toFixed(1)}초`;
+    } else if (cue === 'pull-down') {
+      subEl.textContent = timer.repPhase === 0 ? '⬆️ 당기기' : '⬇️ 내리기';
+    } else {
+      subEl.textContent = timer.repPhase === 0 ? '⬇️ 내려가기' : '⬆️ 올라오기';
+    }
+  }
+
+  function onCurrentSetCompleted() {
+    timer.completedSets.push(deepClone(timer.cfg.sets[timer.setIndex]));
+    beep(880, 0.25);
+    vibrate([50, 40, 50]);
+
+    if (timer.setIndex >= timer.cfg.sets.length - 1) {
+      finishWorkout('natural');
+      return;
+    }
+
+    if (timer.cfg.rest > 0) {
+      enterCountdownPhase('rest', timer.cfg.rest * 1000);
+    } else {
+      timer.setIndex++;
+      startCurrentSet();
+    }
+  }
+
+  function completeManualSet() {
+    if (timer.phase !== 'work-manual') return;
+    onCurrentSetCompleted();
+  }
+
+  function tickTimer() {
+    if (timer.isPaused) return;
+    const now = Date.now();
+
+    if (timer.phase === 'prep' || timer.phase === 'rest' || timer.phase === 'work-countdown') {
+      const remMs = Math.max(0, timer.phaseEndMs - now);
+      const remSec = Math.ceil(remMs / 1000);
+      const ratio = timer.phaseTotalMs > 0 ? remMs / timer.phaseTotalMs : 0;
+
+      const mainEl = document.getElementById('timer-main');
+      if (timer.phase === 'work-countdown' && timer.cfg.type === 'cardio') {
+        mainEl.textContent = formatMMSS(remMs / 1000);
+      } else if (remSec >= 60) {
+        mainEl.textContent = formatMMSS(remSec);
+      } else {
+        mainEl.textContent = `${remSec}`;
+      }
+
+      const ringColor = timer.phase === 'prep'
+        ? 'var(--amber)'
+        : (timer.phase === 'rest' ? 'var(--cyan)' : 'var(--accent)');
+      setRing(ratio, ringColor);
+
+      if (remSec < timer.lastAnnouncedSec && remSec > 0) {
+        timer.lastAnnouncedSec = remSec;
+        if (remSec <= 3 || (timer.phase !== 'prep' && remSec <= 5)) {
+          beep(440, 0.12);
+          vibrate(25);
+        }
+      }
+
+      if (remMs <= 0) {
+        if (timer.phase === 'prep') {
+          beep(880, 0.22);
+          vibrate(60);
+          startCurrentSet();
+        } else if (timer.phase === 'rest') {
+          beep(880, 0.25);
+          vibrate(80);
+          timer.setIndex++;
+          startCurrentSet();
+        } else {
+          onCurrentSetCompleted();
+        }
+      }
+      return;
+    }
+
+    if (timer.phase === 'work-auto-reps') {
+      if (now >= timer.nextRepTickMs) {
+        const setVal = timer.cfg.sets[timer.setIndex];
+        if (timer.repPhase === 0) {
+          // Second half of current rep
+          timer.repPhase = 1;
+          beep(620, 0.14);
+          updateAutoRepSub(setVal);
+          setRing(timer.repCurrent / timer.repTotal, 'var(--accent)');
+          timer.nextRepTickMs = now + timer.cfg.speed;
+        } else {
+          // Finished rep
+          if (timer.repCurrent >= timer.repTotal) {
+            onCurrentSetCompleted();
+            return;
+          }
+          timer.repCurrent++;
+          timer.repPhase = 0;
+          document.getElementById('timer-main').textContent = `${timer.repCurrent} / ${timer.repTotal}`;
+          updateAutoRepSub(setVal);
+          setRing((timer.repCurrent - 0.5) / timer.repTotal, 'var(--accent)');
+          beep(320, 0.14);
+          vibrate(20);
+          timer.nextRepTickMs = now + timer.cfg.speed;
+        }
+      }
+      return;
+    }
+
+    if (timer.phase === 'work-manual') {
+      const elapsedSec = Math.floor((now - timer.manualStartMs) / 1000);
+      document.getElementById('timer-sub').textContent = `경과 ${formatMMSS(elapsedSec)} · 완료 후 버튼 탭`;
+    }
+  }
+
+  function togglePause() {
+    if (timer.phase === 'idle' || timer.phase === 'done' || timer.phase === 'work-manual') return;
+    const now = Date.now();
+    if (!timer.isPaused) {
+      timer.isPaused = true;
+      if (timer.phase === 'work-auto-reps') {
+        timer.pausedRepDelayMs = Math.max(50, timer.nextRepTickMs - now);
+      } else {
+        timer.pausedRemainingMs = Math.max(0, timer.phaseEndMs - now);
+      }
+      document.getElementById('timer-phase-pill').textContent += ' · 일시정지';
+    } else {
+      timer.isPaused = false;
+      if (timer.phase === 'work-auto-reps') {
+        timer.nextRepTickMs = now + timer.pausedRepDelayMs;
+      } else {
+        timer.phaseEndMs = now + timer.pausedRemainingMs;
+      }
+      const pill = document.getElementById('timer-phase-pill');
+      pill.textContent = pill.textContent.replace(' · 일시정지', '');
+    }
+    updateTimerControlsVisibility();
+  }
+
+  function adjustRest(deltaSec) {
+    if (timer.phase !== 'rest') return;
+    const deltaMs = deltaSec * 1000;
+    if (timer.isPaused) {
+      timer.pausedRemainingMs = Math.max(1000, timer.pausedRemainingMs + deltaMs);
+      timer.phaseTotalMs = Math.max(timer.phaseTotalMs, timer.pausedRemainingMs);
+      const sec = Math.ceil(timer.pausedRemainingMs / 1000);
+      document.getElementById('timer-main').textContent = sec >= 60 ? formatMMSS(sec) : `${sec}`;
+      setRing(timer.pausedRemainingMs / timer.phaseTotalMs, 'var(--cyan)');
+    } else {
+      const rem = Math.max(1000, (timer.phaseEndMs - Date.now()) + deltaMs);
+      timer.phaseEndMs = Date.now() + rem;
+      timer.phaseTotalMs = Math.max(timer.phaseTotalMs, rem);
+      timer.lastAnnouncedSec = Math.ceil(rem / 1000) + 1;
+      tickTimer();
+    }
+    showToast(deltaSec > 0 ? `휴식 +${deltaSec}초` : `휴식 ${deltaSec}초`);
+  }
+
+  function skipRest() {
+    if (timer.phase !== 'rest') return;
+    timer.isPaused = false;
+    beep(880, 0.2);
+    vibrate(50);
+    timer.setIndex++;
+    startCurrentSet();
+  }
+
+  /* ========================
+   * Early Finish & Abort Modals
+   * ======================== */
+  function openEarlyFinishModal() {
+    timer.wasPausedBeforeModal = timer.isPaused;
+    if (!timer.isPaused && (timer.phase === 'prep' || timer.phase === 'rest' || timer.phase === 'work-countdown' || timer.phase === 'work-auto-reps')) {
+      togglePause();
+    }
+
+    const doneCount = timer.completedSets.length;
+    const totalCount = timer.cfg.sets.length;
+    const partialBtn = document.getElementById('btn-save-partial');
+    const fullBtn = document.getElementById('btn-save-full');
+    const desc = document.getElementById('early-finish-desc');
+
+    if (doneCount > 0 && doneCount < totalCount) {
+      desc.textContent = `현재 ${totalCount}세트 중 ${doneCount}세트를 완료했습니다.\n어떻게 기록할까요?`;
+      partialBtn.style.display = 'inline-flex';
+      partialBtn.textContent = `수행한 ${doneCount}세트만 저장`;
+      fullBtn.textContent = `전체 ${totalCount}세트 완료로 저장`;
+    } else {
+      desc.textContent = `아직 완료된 세트가 없습니다.\n설정한 전체 ${totalCount}세트를 완료로 기록할까요?`;
+      partialBtn.style.display = 'none';
+      fullBtn.textContent = `전체 ${totalCount}세트 완료로 저장`;
+    }
+
+    document.getElementById('modal-early-finish').classList.add('open');
+  }
+
+  function closeEarlyFinishModal(shouldResume) {
+    document.getElementById('modal-early-finish').classList.remove('open');
+    if (shouldResume && !timer.wasPausedBeforeModal && timer.isPaused) {
+      togglePause();
+    }
+  }
+
+  function confirmAbortWorkout() {
+    const wasPaused = timer.isPaused;
+    if (!wasPaused && (timer.phase === 'prep' || timer.phase === 'rest' || timer.phase === 'work-countdown' || timer.phase === 'work-auto-reps')) {
+      togglePause();
+    }
+    if (confirm('진행 중인 운동을 중단하고 기록하지 않고 나갈까요?')) {
+      goToCalendar();
+    } else if (!wasPaused && timer.isPaused) {
+      togglePause();
+    }
+  }
+
+  function finishWorkout(mode) {
+    closeEarlyFinishModal(false);
+    stopTimerLoop();
     releaseWakeLock();
 
-    let history = JSON.parse(localStorage.getItem('workoutData')) || {};
+    const savedDetails = deepClone(timer.cfg);
+    if (mode === 'partial' && timer.completedSets.length > 0) {
+      savedDetails.sets = deepClone(timer.completedSets);
+    }
+
+    const history = loadHistory();
     if (!history[selectedDateKey]) history[selectedDateKey] = [];
-    
     history[selectedDateKey].push({
       name: currentEx,
-      details: JSON.parse(JSON.stringify(userConfig[currentEx]))
+      details: savedDetails,
+      completedAt: new Date().toISOString()
     });
-    
-    localStorage.setItem('workoutData', JSON.stringify(history));
+    saveHistory(history);
+
+    timer.phase = 'done';
+    timer.isPaused = false;
+
+    const elapsedSec = timer.workoutStartMs ? Math.max(1, Math.round((Date.now() - timer.workoutStartMs) / 1000)) : 0;
+    document.getElementById('timer-phase-pill').textContent = '🎉 완료';
+    const mainEl = document.getElementById('timer-main');
+    mainEl.classList.remove('compact-text');
+    mainEl.textContent = '오운완!';
+    document.getElementById('timer-sub').textContent = `${savedDetails.sets.length}세트 완료 · 소요 ${formatMMSS(elapsedSec)}`;
+
+    setRing(1, 'var(--emerald)');
+    renderSetProgressBar();
+    updateNextUpBanner();
+    updateTimerControlsVisibility();
+
+    playFanfare();
+    vibrate([100, 50, 100, 50, 150]);
+    showToast('운동 기록이 저장되었습니다');
   }
 
-  function goToCalendar() { buildCalendar(); showView('view-cal'); }
-  
-  function changeMonth(offset) {
-    currentMonth += offset;
-    if (currentMonth < 0) { currentMonth = 11; currentYear--; } 
-    else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-    buildCalendar();
+  /* ========================
+   * Settings & JSON Backup/Restore
+   * ======================== */
+  function openSettingsModal() {
+    syncPrefButtons();
+    document.getElementById('modal-settings').classList.add('open');
   }
+
+  function closeSettingsModal() {
+    document.getElementById('modal-settings').classList.remove('open');
+  }
+
+  function exportBackup() {
+    const payload = {
+      app: 'Elite Workout PWA',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      userWorkoutConfig: userConfig,
+      workoutData: loadHistory(),
+      workoutAppPrefs: appPrefs
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `elite-workout-backup-${todayKey}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('백업 파일이 다운로드되었습니다');
+  }
+
+  function importBackup(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || (typeof parsed.userWorkoutConfig !== 'object' && typeof parsed.workoutData !== 'object')) {
+          throw new Error('Invalid format');
+        }
+
+        const replaceAll = confirm('기존 데이터를 덮어쓰고 복원할까요?\n(취소를 누르면 기존 데이터에 병합합니다)');
+
+        if (parsed.userWorkoutConfig && typeof parsed.userWorkoutConfig === 'object') {
+          const incomingCfg = {};
+          for (const k of Object.keys(parsed.userWorkoutConfig)) {
+            incomingCfg[k] = normalizeExercise(parsed.userWorkoutConfig[k]);
+          }
+          userConfig = replaceAll ? incomingCfg : { ...userConfig, ...incomingCfg };
+          saveConfig();
+        }
+
+        if (parsed.workoutData && typeof parsed.workoutData === 'object') {
+          if (replaceAll) {
+            saveHistory(parsed.workoutData);
+          } else {
+            const cur = loadHistory();
+            for (const dateKey of Object.keys(parsed.workoutData)) {
+              const arr = Array.isArray(parsed.workoutData[dateKey]) ? parsed.workoutData[dateKey] : [];
+              cur[dateKey] = [...(cur[dateKey] || []), ...arr];
+            }
+            saveHistory(cur);
+          }
+        }
+
+        if (parsed.workoutAppPrefs && typeof parsed.workoutAppPrefs === 'object') {
+          appPrefs = { ...appPrefs, ...parsed.workoutAppPrefs };
+          savePrefs();
+        }
+
+        closeSettingsModal();
+        buildCalendar();
+        showToast('백업 데이터가 복원되었습니다');
+      } catch (err) {
+        showToast('올바른 백업 JSON 파일이 아닙니다');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ========================
+   * Initial Boot
+   * ======================== */
+  syncPrefButtons();
+  buildCalendar();
 </script>
-
 </body>
 </html>
